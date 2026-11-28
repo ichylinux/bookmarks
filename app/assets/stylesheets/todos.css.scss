@@ -1,5 +1,7 @@
 $todo-priority-width: 3.5em;
 $todo-priority-width-en: 4.5em;
+// Center single-char priority labels under .gadget-title-icon (1.15em); see welcome.css $gadget-list-inset-inline-start.
+$todo-priority-glyph-padding-left: calc(2px + 0.375em);
 
 @mixin fixed-priority-width($width) {
   width: $width;
@@ -25,11 +27,12 @@ $todo-priority-width-en: 4.5em;
       padding: 0;
     }
 
+    // List priority glyphs only — do not change ol/li inset (highlight bar stays on the row edge).
     span:first-child {
       cursor: pointer;
       box-sizing: border-box;
       text-align: left;
-      padding-left: 0.45em;
+      padding-left: $todo-priority-glyph-padding-left;
     }
 
     &:hover {
