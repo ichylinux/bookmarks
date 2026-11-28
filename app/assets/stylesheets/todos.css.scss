@@ -22,17 +22,32 @@ $todo-priority-glyph-padding-left: calc(2px + 0.375em);
   li {
     position: relative;
 
+    // Match .gadget-entry: icon column + gap, then title (feed links use the same rhythm).
+    &:not(:has(form.todo)) {
+      display: flex;
+      align-items: baseline;
+      gap: 0.35rem;
+      flex-wrap: nowrap;
+    }
+
     span {
-      display: table-cell;
       padding: 0;
     }
 
     // List priority glyphs only — do not change ol/li inset (highlight bar stays on the row edge).
     span:first-child {
+      flex: 0 0 auto;
       cursor: pointer;
       box-sizing: border-box;
       text-align: left;
       padding-left: $todo-priority-glyph-padding-left;
+    }
+
+    .todo-title {
+      flex: 1 1 auto;
+      min-width: 0;
+      line-height: 1.3em;
+      word-break: break-word;
     }
 
     &:hover {
@@ -194,13 +209,6 @@ $todo-priority-glyph-padding-left: calc(2px + 0.375em);
     }
   }
 
-  .priority_1,
-  .priority_2,
-  .priority_3 {
-    @include fixed-priority-width($todo-priority-width);
-    box-sizing: border-box;
-  }
-  
 }
 
 .priority_1 {
@@ -214,12 +222,6 @@ $todo-priority-glyph-padding-left: calc(2px + 0.375em);
 }
 
 html:lang(en) .todo {
-  .priority_1,
-  .priority_2,
-  .priority_3 {
-    @include fixed-priority-width($todo-priority-width-en);
-  }
-
   form.todo table.todo-form td:first-child {
     width: $todo-priority-width-en;
 

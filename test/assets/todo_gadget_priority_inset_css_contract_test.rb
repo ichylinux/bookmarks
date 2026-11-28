@@ -26,6 +26,18 @@ class TodoGadgetPriorityInsetCssContractTest < ActiveSupport::TestCase
     )
 
     assert_match(
+      /&:not\(:has\(form\.todo\)\)[\s\S]*?display:\s*flex/,
+      @todos,
+      'todos.css.scss must lay out list rows with flex (same rhythm as .gadget-entry).'
+    )
+
+    assert_no_match(
+      /\.todo\s*\{[\s\S]*?\.priority_1[\s\S]*?fixed-priority-width/,
+      @todos,
+      'todos.css.scss must not fixed-width priority labels on list rows (only form column).'
+    )
+
+    assert_match(
       /\$todo-priority-glyph-padding-left:\s*calc\(2px \+ 0\.375em\)/,
       @todos,
       'todos.css.scss must define priority glyph padding from gadget header icon inset.'
