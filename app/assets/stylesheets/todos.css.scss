@@ -27,6 +27,9 @@ $todo-priority-width-en: 4.5em;
 
     span:first-child {
       cursor: pointer;
+      box-sizing: border-box;
+      text-align: left;
+      padding-left: 0.45em;
     }
 
     &:hover {
@@ -47,24 +50,8 @@ $todo-priority-width-en: 4.5em;
       }
 
       &:has(form.todo) {
+        padding-left: 0.45em;
         box-sizing: border-box;
-      }
-
-      &:not(:has(form.todo)) {
-        display: flex;
-        align-items: center;
-
-        span {
-          display: block;
-        }
-
-        span:first-child {
-          width: auto;
-          min-width: auto;
-          max-width: none;
-          text-align: left;
-          padding-left: 0.15em;
-        }
       }
 
       &:hover {
