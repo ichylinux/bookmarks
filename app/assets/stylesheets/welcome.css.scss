@@ -62,9 +62,10 @@ div.gadgets {
         object-fit: contain;
       }
 
-      // Feed icons (default RSS or remote favicon) look left-heavy; a soft
-      // upper-right highlight suggests light on the waves and reads as centered.
-      div.title.title--gadget-with-icon .gadget-title-icon--feed {
+      // Default RSS mark only (no remote site icon): left-heavy mass; soft highlight
+      // balances the glyph. Remote favicons use gadget-title-icon--with-image and
+      // get no overlay—the site's artwork stays untouched.
+      div.title.title--gadget-with-icon .gadget-title-icon--feed:not(.gadget-title-icon--with-image) {
         position: relative;
         border-radius: 2px;
         overflow: hidden;
@@ -82,15 +83,6 @@ div.gadgets {
             transparent 62%
           );
         }
-      }
-
-      div.title.title--gadget-with-icon .gadget-title-icon--feed.gadget-title-icon--with-image::after {
-        background: radial-gradient(
-          ellipse 85% 85% at 90% 12%,
-          rgba(255, 255, 255, 0.45) 0%,
-          rgba(255, 255, 255, 0.12) 28%,
-          transparent 58%
-        );
       }
 
       div.title.title--gadget-with-icon .gadget-title-text {
