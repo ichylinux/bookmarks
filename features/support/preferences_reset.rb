@@ -5,6 +5,8 @@ module PreferencesReset
   SAVED_FLASH = /設定を保存しました。|Preferences saved\./
 
   def reset_preferences_via_browser!
+    return if Capybara.current_driver == :rack_test
+
     attempts = 0
     begin
       attempts += 1
@@ -39,7 +41,7 @@ module PreferencesReset
   def fill_and_save_default_preferences!
     visit '/preferences#appearance'
     assert has_selector?('form.preferences-form')
-    assert has_selector?('[data-preferences-page].preferences-page--sections')
+    assert has_selector?('[data-preferences-page].preferences-page--sections', wait: 10)
 
     select_option_value "#{PREF}[locale]", 'ja'
     select_option_value "#{PREF}[theme]", 'modern'

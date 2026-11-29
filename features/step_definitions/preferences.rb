@@ -30,3 +30,20 @@ end
     'ポータル列数が4列として選択されているはずです'
   capture
 end
+
+もし /^設定画面でアカウント削除セクションを表示します。$/ do
+  sign_in user
+  visit '/preferences#account_deletion'
+  assert_selector '.preferences-danger-zone'
+  assert_selector '[data-preferences-nav="account_deletion"].preferences-nav__item--active'
+  capture
+end
+
+ならば /^アカウント削除セクションはデンジャーゾーンの配色のままです。$/ do
+  within('.preferences-danger-zone') do
+    assert_selector '.preferences-danger-zone-heading'
+    assert_selector '.preferences-danger-zone-link'
+  end
+  assert_selector '.preferences-danger-zone'
+  capture
+end
