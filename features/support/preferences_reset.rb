@@ -25,19 +25,23 @@ module PreferencesReset
   private
 
   def fill_and_save_default_preferences!
-    visit '/preferences'
+    visit '/preferences#appearance'
     assert has_selector?('form.preferences-form')
 
     select_option_value "#{PREF}[locale]", 'ja'
     select_option_value "#{PREF}[theme]", 'modern'
-    select_option_value "#{PREF}[portal_column_count]", '3'
+    uncheck_if_checked "#{PREF}[open_links_in_new_tab]"
+
+    visit '/preferences#gadgets'
     select_option_value "#{PREF}[default_priority]", Todo::PRIORITY_NORMAL.to_s
     check "#{PREF}[use_bookmark]" unless find_field("#{PREF}[use_bookmark]", visible: :all).checked?
     uncheck_if_checked "#{PREF}[use_note]"
     uncheck_if_checked "#{PREF}[use_todo]"
     check "#{PREF}[use_calendar]" unless find_field("#{PREF}[use_calendar]", visible: :all).checked?
     check "#{PREF}[use_feed_article_histories]" unless find_field("#{PREF}[use_feed_article_histories]", visible: :all).checked?
-    uncheck_if_checked "#{PREF}[open_links_in_new_tab]"
+
+    visit '/preferences#portal'
+    select_option_value "#{PREF}[portal_column_count]", '3'
 
     find('form.preferences-form input[type="submit"]', match: :first).click
     assert has_text?(SAVED_FLASH)

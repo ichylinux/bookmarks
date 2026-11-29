@@ -1,6 +1,6 @@
 もし /^設定画面の連携アカウントセクションを開きます。$/ do
   sign_in user
-  visit '/preferences'
+  visit '/preferences#connected_accounts'
   assert_selector '.connected-accounts'
   capture
 end

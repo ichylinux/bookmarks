@@ -2,7 +2,7 @@
   sign_in user
 
   begin
-    visit '/preferences'
+    visit '/preferences#portal'
     assert has_selector?('form.preferences-form')
   ensure
     capture
@@ -21,7 +21,7 @@ end
 end
 
 ならば /^設定画面を再表示すると4列が選択されています。$/ do
-  visit '/preferences'
+  visit '/preferences#portal'
   assert has_select?('ポータル列数', selected: '4列'),
     'ポータル列数が4列として選択されているはずです'
   capture

@@ -216,6 +216,20 @@
     0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
+.modern .preferences-nav__item {
+  color: var(--modern-text-muted, var(--modern-text));
+}
+
+.modern .preferences-nav__item:hover {
+  background: var(--modern-surface-alt);
+}
+
+.modern .preferences-nav__item--active {
+  color: var(--modern-text);
+  background: var(--modern-surface-alt);
+  border-color: var(--modern-border);
+}
+
 .modern .preferences-section__heading,
 .modern .connected-accounts__heading {
   color: var(--modern-text);

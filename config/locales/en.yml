@@ -267,6 +267,7 @@ en:
       section_gadgets_title: Gadgets
       section_portal_title: Portal
       section_security_title: Account & security
+      nav_aria_label: Settings sections
       submit: Save
       email_registration_section_title: Email address
       email_registration_link: Register a real email address

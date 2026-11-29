@@ -1,8 +1,112 @@
 .preferences-page {
-  max-width: 720px;
+  max-width: 960px;
   margin: 0 auto;
   padding: 8px 20px 32px;
   box-sizing: border-box;
+}
+
+.preferences-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.preferences-nav {
+  flex: 0 0 200px;
+  position: sticky;
+  top: 12px;
+  box-sizing: border-box;
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__item-wrap {
+    margin: 0;
+    padding: 0;
+  }
+
+  &__item {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    color: #404040;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+
+    &:hover {
+      background: #eeeeee;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #595757;
+      outline-offset: 2px;
+    }
+
+    &--active {
+      color: #1f1f1f;
+      background: #f0f0f0;
+      border-color: #e0e0e0;
+    }
+  }
+}
+
+.preferences-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.preferences-page--sections {
+  [data-preferences-panel]:not(.preferences-panel--active) {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .preferences-layout {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .preferences-nav {
+    position: static;
+    flex: none;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+
+    &__list {
+      flex-direction: row;
+      flex-wrap: nowrap;
+      gap: 6px;
+      width: max-content;
+      max-width: 100%;
+      padding-bottom: 2px;
+    }
+
+    &__item {
+      width: auto;
+      white-space: nowrap;
+      padding: 8px 12px;
+    }
+  }
 }
 
 .preferences-section {
