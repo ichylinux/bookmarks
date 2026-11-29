@@ -1,6 +1,6 @@
 もし /^設定画面の連携アカウントセクションを開きます。$/ do
   sign_in user
-  visit '/preferences'
+  visit '/preferences#connected_accounts'
   assert_selector '.connected-accounts'
   capture
 end
@@ -27,6 +27,7 @@ end
 end
 
 ならば /^Googleの行が「未連携」になっています。$/ do
+  visit '/preferences#connected_accounts'
   google_label        = I18n.t('preferences.index.connected_accounts.google', locale: :ja)
   not_connected_label = I18n.t('preferences.index.connected_accounts.not_connected', locale: :ja)
 
@@ -37,6 +38,7 @@ end
 end
 
 もし /^Xの連携解除ボタンをクリックすると解除エラーが表示されます。$/ do
+  visit '/preferences#connected_accounts'
   disconnect_label = I18n.t('preferences.index.connected_accounts.disconnect', locale: :ja)
   twitter_label    = I18n.t('preferences.index.connected_accounts.twitter', locale: :ja)
 
@@ -46,6 +48,7 @@ end
 
   assert_text I18n.t('oauth_identities.destroy.last_auth_method', locale: :ja)
 
+  visit '/preferences#connected_accounts'
   within('.connected-accounts__row', text: twitter_label) do
     assert_selector '.connected-accounts__badge--connected'
   end

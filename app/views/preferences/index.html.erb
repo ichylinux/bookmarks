@@ -1,160 +1,223 @@
-<div class="preferences-page">
-  <%= form_with model: @user, url: preference_path(@user), html: { class: 'preferences-form' } do |f| %>
-    <% unless @user.has_valid_email? %>
-      <section class="preferences-section">
-        <h2 class="preferences-section__heading"><%= t('preferences.index.email_registration_section_title') %></h2>
-        <table class="preferences-table">
-          <tbody>
-            <tr>
-              <th scope="row"><%= t('preferences.index.email_registration_section_title') %></th>
-              <td><%= link_to t('preferences.index.email_registration_link'), users_email_registration_path %></td>
-            </tr>
-          </tbody>
-        </table>
+<%
+  preference_sections = []
+  unless @user.has_valid_email?
+    preference_sections << [:email, t('preferences.index.email_registration_section_title')]
+  end
+  preference_sections += [
+    [:appearance, t('.section_appearance_title')],
+    [:gadgets, t('.section_gadgets_title')],
+    [:portal, t('.section_portal_title')],
+    [:security, t('.section_security_title')],
+    [:connected_accounts, t('preferences.index.connected_accounts_section_title')],
+    [:about, t('.section_about_title')],
+    [:account_deletion, t('preferences.index.account_deletion_section_title')],
+  ]
+%>
+<div class="preferences-page" data-preferences-page>
+  <div class="preferences-layout">
+    <nav class="preferences-nav" role="navigation" aria-label="<%= t('preferences.index.nav_aria_label') %>">
+      <ul class="preferences-nav__list">
+        <% preference_sections.each do |key, label| %>
+          <li class="preferences-nav__item-wrap">
+            <button
+              type="button"
+              class="preferences-nav__item"
+              data-preferences-nav="<%= key %>"
+              aria-controls="preferences-panel-<%= key %>">
+              <%= label %>
+            </button>
+          </li>
+        <% end %>
+      </ul>
+    </nav>
+
+    <div class="preferences-main">
+      <%= form_with model: @user, url: preference_path(@user), html: { class: 'preferences-form' } do |f| %>
+        <% unless @user.has_valid_email? %>
+          <section
+            id="preferences-panel-email"
+            class="preferences-section preferences-panel"
+            data-preferences-panel="email">
+            <h2 class="preferences-section__heading"><%= t('preferences.index.email_registration_section_title') %></h2>
+            <table class="preferences-table">
+              <tbody>
+                <tr>
+                  <th scope="row"><%= t('preferences.index.email_registration_section_title') %></th>
+                  <td><%= link_to t('preferences.index.email_registration_link'), users_email_registration_path %></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        <% end %>
+
+        <%= f.fields_for :preference_attributes, @user.preference do |pf| %>
+          <section
+            id="preferences-panel-appearance"
+            class="preferences-section preferences-panel"
+            data-preferences-panel="appearance">
+            <h2 class="preferences-section__heading"><%= t('.section_appearance_title') %></h2>
+            <table class="preferences-table">
+              <tbody>
+                <tr>
+                  <th scope="row"><%= pf.label :theme %></th>
+                  <td>
+                    <%= pf.hidden_field :id %>
+                    <%= pf.select :theme, { t('.theme_options.modern') => 'modern', t('.theme_options.classic') => 'classic', t('.theme_options.simple') => 'simple' } %>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><%= pf.label :locale %></th>
+                  <td><%= pf.select :locale, Preference::LOCALE_OPTIONS, { include_blank: false, selected: @user.preference.locale } %></td>
+                </tr>
+                <tr>
+                  <th scope="row"><%= pf.label :font_size %></th>
+                  <td><%= pf.select :font_size, Preference::FONT_SIZES.map { |size| [t(".font_size_options.#{size}"), size] }, selected: (@user.preference.font_size.presence || Preference::FONT_SIZE_MEDIUM) %></td>
+                </tr>
+                <tr>
+                  <th scope="row"><%= pf.label :open_links_in_new_tab %></th>
+                  <td><%= pf.check_box :open_links_in_new_tab %></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section
+            id="preferences-panel-gadgets"
+            class="preferences-section preferences-panel"
+            data-preferences-panel="gadgets">
+            <h2 class="preferences-section__heading"><%= t('.section_gadgets_title') %></h2>
+            <table class="preferences-table">
+              <tbody>
+                <tr>
+                  <th scope="row"><%= pf.label :use_bookmark %></th>
+                  <td><%= pf.check_box :use_bookmark %></td>
+                </tr>
+                <tr>
+                  <th scope="row"><%= pf.label :use_todo %></th>
+                  <td><%= pf.check_box :use_todo %></td>
+                </tr>
+                <tr>
+                  <th scope="row"><%= pf.label :default_priority %></th>
+                  <td><%= pf.select :default_priority, Todo.priority_options %></td>
+                </tr>
+                <tr>
+                  <th scope="row"><%= pf.label :use_note %></th>
+                  <td><%= pf.check_box :use_note %></td>
+                </tr>
+                <tr>
+                  <th scope="row"><%= pf.label :use_calendar %></th>
+                  <td><%= pf.check_box :use_calendar %></td>
+                </tr>
+                <tr>
+                  <th scope="row"><%= pf.label :use_feed_article_histories %></th>
+                  <td><%= pf.check_box :use_feed_article_histories %></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section
+            id="preferences-panel-portal"
+            class="preferences-section preferences-panel"
+            data-preferences-panel="portal">
+            <h2 class="preferences-section__heading"><%= t('.section_portal_title') %></h2>
+            <table class="preferences-table">
+              <tbody>
+                <tr>
+                  <th scope="row"><%= pf.label :show_column_nav_buttons %></th>
+                  <td><%= pf.check_box :show_column_nav_buttons %></td>
+                </tr>
+                <tr>
+                  <th scope="row"><%= pf.label :show_icons %></th>
+                  <td><%= pf.check_box :show_icons %></td>
+                </tr>
+                <tr>
+                  <th scope="row"><%= pf.label :portal_column_count %></th>
+                  <td>
+                    <%= pf.select :portal_column_count,
+                          Preference::PORTAL_COLUMN_COUNTS.map { |n|
+                            [t(".portal_column_count_options.#{n == 3 ? 'three' : 'four'}"), n]
+                          } %>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><%= pf.label :portal_column_widths %></th>
+                  <td>
+                    <%= render 'portal_column_widths',
+                          f: pf,
+                          widths: @user.preference.effective_portal_column_widths %>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        <% end %>
+
+        <section
+          id="preferences-panel-security"
+          class="preferences-section preferences-panel"
+          data-preferences-panel="security">
+          <h2 class="preferences-section__heading"><%= t('.section_security_title') %></h2>
+          <table class="preferences-table">
+            <tbody>
+              <tr>
+                <th scope="row"><%= f.label :mastodon_handle %></th>
+                <td>
+                  <%= f.text_field :mastodon_handle, placeholder: t('preferences.mastodon_handle.placeholder') %>
+                  <p class="form-help"><%= t('preferences.mastodon_handle.help') %></p>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row"><%= t('two_factor.section_title') %></th>
+                <td>
+                  <% if current_user.two_factor_enabled? %>
+                    <%= t('two_factor.status_enabled') %>
+                  <% else %>
+                    <%= t('two_factor.status_disabled') %>
+                  <% end %>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row"></th>
+                <td><%= link_to t('two_factor.setup_link'), users_two_factor_setup_path %></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <div class="preferences-form__actions" data-preferences-form-actions>
+          <%= f.submit t('.submit') %>
+        </div>
+      <% end %>
+
+      <div
+        id="preferences-panel-connected_accounts"
+        class="preferences-panel"
+        data-preferences-panel="connected_accounts">
+        <%= render 'connected_accounts', user: @user, oauth_identities: @user.oauth_identities %>
+      </div>
+
+      <section
+        id="preferences-panel-about"
+        class="preferences-section preferences-panel preferences-section--about"
+        data-preferences-panel="about">
+        <h2 class="preferences-section__heading"><%= t('.section_about_title') %></h2>
+        <p class="preferences-about-version">
+          <span class="preferences-about-version__label"><%= t('.app_version_label') %></span>
+          <span class="preferences-about-version__value"><%= Bookmarks::Version.display %></span>
+        </p>
       </section>
-    <% end %>
 
-    <%= f.fields_for :preference_attributes, @user.preference do |pf| %>
-      <section class="preferences-section">
-        <h2 class="preferences-section__heading"><%= t('.section_appearance_title') %></h2>
-        <table class="preferences-table">
-          <tbody>
-            <tr>
-              <th scope="row"><%= pf.label :theme %></th>
-              <td>
-                <%= pf.hidden_field :id %>
-                <%= pf.select :theme, { t('.theme_options.modern') => 'modern', t('.theme_options.classic') => 'classic', t('.theme_options.simple') => 'simple' } %>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row"><%= pf.label :locale %></th>
-              <td><%= pf.select :locale, Preference::LOCALE_OPTIONS, { include_blank: false, selected: @user.preference.locale } %></td>
-            </tr>
-            <tr>
-              <th scope="row"><%= pf.label :font_size %></th>
-              <td><%= pf.select :font_size, Preference::FONT_SIZES.map { |size| [t(".font_size_options.#{size}"), size] }, selected: (@user.preference.font_size.presence || Preference::FONT_SIZE_MEDIUM) %></td>
-            </tr>
-            <tr>
-              <th scope="row"><%= pf.label :open_links_in_new_tab %></th>
-              <td><%= pf.check_box :open_links_in_new_tab %></td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-      <section class="preferences-section">
-        <h2 class="preferences-section__heading"><%= t('.section_gadgets_title') %></h2>
-        <table class="preferences-table">
-          <tbody>
-            <tr>
-              <th scope="row"><%= pf.label :use_bookmark %></th>
-              <td><%= pf.check_box :use_bookmark %></td>
-            </tr>
-            <tr>
-              <th scope="row"><%= pf.label :use_todo %></th>
-              <td><%= pf.check_box :use_todo %></td>
-            </tr>
-            <tr>
-              <th scope="row"><%= pf.label :default_priority %></th>
-              <td><%= pf.select :default_priority, Todo.priority_options %></td>
-            </tr>
-            <tr>
-              <th scope="row"><%= pf.label :use_note %></th>
-              <td><%= pf.check_box :use_note %></td>
-            </tr>
-            <tr>
-              <th scope="row"><%= pf.label :use_calendar %></th>
-              <td><%= pf.check_box :use_calendar %></td>
-            </tr>
-            <tr>
-              <th scope="row"><%= pf.label :use_feed_article_histories %></th>
-              <td><%= pf.check_box :use_feed_article_histories %></td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-      <section class="preferences-section">
-        <h2 class="preferences-section__heading"><%= t('.section_portal_title') %></h2>
-        <table class="preferences-table">
-          <tbody>
-            <tr>
-              <th scope="row"><%= pf.label :show_column_nav_buttons %></th>
-              <td><%= pf.check_box :show_column_nav_buttons %></td>
-            </tr>
-            <tr>
-              <th scope="row"><%= pf.label :show_icons %></th>
-              <td><%= pf.check_box :show_icons %></td>
-            </tr>
-            <tr>
-              <th scope="row"><%= pf.label :portal_column_count %></th>
-              <td>
-                <%= pf.select :portal_column_count,
-                      Preference::PORTAL_COLUMN_COUNTS.map { |n|
-                        [t(".portal_column_count_options.#{n == 3 ? 'three' : 'four'}"), n]
-                      } %>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row"><%= pf.label :portal_column_widths %></th>
-              <td>
-                <%= render 'portal_column_widths',
-                      f: pf,
-                      widths: @user.preference.effective_portal_column_widths %>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-    <% end %>
-
-    <section class="preferences-section">
-      <h2 class="preferences-section__heading"><%= t('.section_security_title') %></h2>
-      <table class="preferences-table">
-        <tbody>
-          <tr>
-            <th scope="row"><%= f.label :mastodon_handle %></th>
-            <td>
-              <%= f.text_field :mastodon_handle, placeholder: t('preferences.mastodon_handle.placeholder') %>
-              <p class="form-help"><%= t('preferences.mastodon_handle.help') %></p>
-            </td>
-          </tr>
-          <tr>
-            <th scope="row"><%= t('two_factor.section_title') %></th>
-            <td>
-              <% if current_user.two_factor_enabled? %>
-                <%= t('two_factor.status_enabled') %>
-              <% else %>
-                <%= t('two_factor.status_disabled') %>
-              <% end %>
-            </td>
-          </tr>
-          <tr>
-            <th scope="row"></th>
-            <td><%= link_to t('two_factor.setup_link'), users_two_factor_setup_path %></td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-
-    <div class="preferences-form__actions">
-      <%= f.submit t('.submit') %>
+      <div
+        id="preferences-panel-account_deletion"
+        class="preferences-panel preferences-panel--danger"
+        data-preferences-panel="account_deletion">
+        <section class="preferences-danger-zone">
+          <h2 class="preferences-danger-zone-heading"><%= t('preferences.index.account_deletion_section_title') %></h2>
+          <p><%= t('preferences.index.account_deletion_warning') %></p>
+          <p><%= link_to t('preferences.index.account_deletion_link'), new_account_deletion_path, class: 'preferences-danger-zone-link' %></p>
+        </section>
+      </div>
     </div>
-  <% end %>
-
-  <%= render 'connected_accounts', user: @user, oauth_identities: @user.oauth_identities %>
-
-  <section class="preferences-section preferences-section--about">
-    <h2 class="preferences-section__heading"><%= t('.section_about_title') %></h2>
-    <p class="preferences-about-version">
-      <span class="preferences-about-version__label"><%= t('.app_version_label') %></span>
-      <span class="preferences-about-version__value"><%= Bookmarks::Version.display %></span>
-    </p>
-  </section>
-
-  <section class="preferences-danger-zone">
-    <h2 class="preferences-danger-zone-heading"><%= t('preferences.index.account_deletion_section_title') %></h2>
-    <p><%= t('preferences.index.account_deletion_warning') %></p>
-    <p><%= link_to t('preferences.index.account_deletion_link'), new_account_deletion_path, class: 'preferences-danger-zone-link' %></p>
-  </section>
+  </div>
 </div>

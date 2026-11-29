@@ -1,8 +1,112 @@
 .preferences-page {
-  max-width: 720px;
+  max-width: 960px;
   margin: 0 auto;
   padding: 8px 20px 32px;
   box-sizing: border-box;
+}
+
+.preferences-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.preferences-nav {
+  flex: 0 0 200px;
+  position: sticky;
+  top: 12px;
+  box-sizing: border-box;
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__item-wrap {
+    margin: 0;
+    padding: 0;
+  }
+
+  &__item {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    color: #404040;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+
+    &:hover {
+      background: #eeeeee;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #595757;
+      outline-offset: 2px;
+    }
+
+    &--active {
+      color: #1f1f1f;
+      background: #f0f0f0;
+      border-color: #e0e0e0;
+    }
+  }
+}
+
+.preferences-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.preferences-page--sections {
+  [data-preferences-panel]:not(.preferences-panel--active) {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .preferences-layout {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .preferences-nav {
+    position: static;
+    flex: none;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+
+    &__list {
+      flex-direction: row;
+      flex-wrap: nowrap;
+      gap: 6px;
+      width: max-content;
+      max-width: 100%;
+      padding-bottom: 2px;
+    }
+
+    &__item {
+      width: auto;
+      white-space: nowrap;
+      padding: 8px 12px;
+    }
+  }
 }
 
 .preferences-section {
@@ -241,7 +345,43 @@
   }
 }
 
-.preferences-danger-zone {
+.preferences-panel--danger .preferences-danger-zone {
+  width: 100%;
+}
+
+%preferences-danger-zone-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  color: #fff;
+  background: #dc2626;
+  border: 1px solid #b91c1c;
+  border-radius: 6px;
+  box-sizing: border-box;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+
+  &:hover {
+    color: #fff;
+    background: #b91c1c;
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #dc2626;
+    outline-offset: 2px;
+  }
+}
+
+.preferences-page .preferences-danger-zone {
   margin: 0;
   max-width: none;
   padding: 16px 20px;
@@ -273,30 +413,68 @@
     }
   }
 
-  &-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 32px;
-    padding: 6px 14px;
-    font-size: 0.875rem;
-    font-weight: 500;
-    line-height: 1.2;
-    text-decoration: none;
-    color: #fff;
-    background: #dc2626;
-    border: 1px solid #b91c1c;
+  &-link,
+  &-link:visited {
+    @extend %preferences-danger-zone-action;
+  }
+}
+
+.account-deletions-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 20px 32px;
+  box-sizing: border-box;
+
+  .preferences-danger-zone {
+    margin: 0;
+    max-width: none;
+    padding: 16px 20px;
+    border: 1px solid #ebccd1;
+    border-left: 4px solid #dc2626;
     border-radius: 6px;
+    background: #fdf2f2;
     box-sizing: border-box;
+  }
+
+  .preferences-danger-zone-heading {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #991b1b;
+
+    &::before {
+      content: "⚠ ";
+    }
+  }
+
+  .account-deletions-warning,
+  .account-deletions-help {
+    margin: 0 0 12px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #7f1d1d;
+  }
+
+  .account-deletions-alert {
+    margin: 0 0 12px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #991b1b;
+    font-weight: 600;
+  }
+
+  .account-deletions-submit {
+    @extend %preferences-danger-zone-action;
+    margin-right: 12px;
+  }
+
+  .account-deletions-cancel {
+    font-size: 0.875rem;
+    color: #404040;
+    text-decoration: none;
 
     &:hover {
-      color: #fff;
-      background: #b91c1c;
-    }
-
-    &:focus-visible {
-      outline: 2px solid #dc2626;
-      outline-offset: 2px;
+      text-decoration: underline;
     }
   }
 }

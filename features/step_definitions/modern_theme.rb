@@ -4,7 +4,7 @@ end
 
 もし /^クラシックテーマでサインインします。$/ do
   sign_in user unless current_user&.id == user.id
-  visit '/preferences'
+  visit '/preferences#appearance'
   select_option_value 'user[preference_attributes][theme]', 'classic'
   find('form.preferences-form input[type="submit"]', match: :first).click
   assert has_text?(/設定を保存しました。|Settings saved\./)

@@ -13,7 +13,7 @@ end
 
 もし /^設定画面で タスクを表示する にチェックを入れます。$/ do
   sign_in user
-  visit '/preferences'
+  visit '/preferences#gadgets'
   check 'タスクを表示する'
   capture
   click_on '保存'
@@ -22,7 +22,7 @@ end
 
 もし /^設定画面で タスク追加時の初期優先度 を選択します。$/ do
   sign_in user
-  visit '/preferences'
+  visit '/preferences#gadgets'
   assert has_selector?('form.preferences-form')
   check 'タスクを表示する'
   select Todo::PRIORITIES[Todo::PRIORITY_HIGH], from: 'タスク追加時の初期優先度'

@@ -187,3 +187,4 @@ end
 After('@account_deletion') do
   Capybara.current_driver = @account_deletion_previous_driver if @account_deletion_previous_driver
 end
+

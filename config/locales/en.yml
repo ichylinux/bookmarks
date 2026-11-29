@@ -267,6 +267,7 @@ en:
       section_gadgets_title: Gadgets
       section_portal_title: Portal
       section_security_title: Account & security
+      nav_aria_label: Settings sections
       section_about_title: About this app
       app_version_label: Version
       submit: Save
