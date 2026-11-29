@@ -39,6 +39,15 @@ end
   capture
 end
 
+もし /^アカウント削除確認画面を表示します。$/ do
+  sign_in user
+  visit '/account_deletion/new'
+  assert_selector 'form.account-deletions-form'
+  assert_selector 'input[name="confirmation"]'
+  assert_text I18n.t('account_deletions.new.title', locale: :ja)
+  capture
+end
+
 ならば /^アカウント削除セクションはデンジャーゾーンの配色のままです。$/ do
   within('.preferences-danger-zone') do
     assert_selector '.preferences-danger-zone-heading'
