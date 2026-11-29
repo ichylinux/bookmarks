@@ -144,6 +144,14 @@
 
   <%= render 'connected_accounts', user: @user, oauth_identities: @user.oauth_identities %>
 
+  <section class="preferences-section preferences-section--about">
+    <h2 class="preferences-section__heading"><%= t('.section_about_title') %></h2>
+    <p class="preferences-about-version">
+      <span class="preferences-about-version__label"><%= t('.app_version_label') %></span>
+      <span class="preferences-about-version__value"><%= Bookmarks::Version.display %></span>
+    </p>
+  </section>
+
   <section class="preferences-danger-zone">
     <h2 class="preferences-danger-zone-heading"><%= t('preferences.index.account_deletion_section_title') %></h2>
     <p><%= t('preferences.index.account_deletion_warning') %></p>

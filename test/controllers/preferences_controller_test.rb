@@ -500,4 +500,28 @@ class PreferencesControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, I18n.t('preferences.mastodon_handle.help', locale: :ja)
   end
 
+  def test_設定画面にアプリバージョンを表示する
+    user.preference.update!(locale: 'ja')
+    sign_in user
+    Bookmarks::Version.stub(:display, 'v1.37.1-42') do
+      get preferences_path
+    end
+
+    assert_response :success
+    assert_select '.preferences-about-version__label',
+                  text: I18n.t('preferences.index.app_version_label', locale: :ja)
+    assert_select '.preferences-about-version__value', text: 'v1.37.1-42'
+  end
+
+  def test_設定画面にアプリバージョン未取得時はunknownを表示する
+    user.preference.update!(locale: 'ja')
+    sign_in user
+    Bookmarks::Version.stub(:display, Bookmarks::Version::UNKNOWN) do
+      get preferences_path
+    end
+
+    assert_response :success
+    assert_select '.preferences-about-version__value', text: Bookmarks::Version::UNKNOWN
+  end
+
 end
