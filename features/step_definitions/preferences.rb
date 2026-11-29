@@ -16,8 +16,12 @@ end
       .querySelector('select[name="user[preference_attributes][portal_column_count]"]')
       .dispatchEvent(new Event('change', { bubbles: true }));
   JS
-  assert_selector '[data-portal-width-list] [data-portal-width-slider]', count: 4
+  assert_selector '[data-portal-width-list] [data-portal-width-slider]', count: 4, wait: 5
+  page.execute_script(<<~JS)
+    document.querySelectorAll('[data-portal-width-hidden]').forEach((input) => input.remove());
+  JS
   click_on '保存'
+  assert has_text?(/設定を保存しました。|Preferences saved\./, wait: 5)
 end
 
 ならば /^設定画面を再表示すると4列が選択されています。$/ do

@@ -5,7 +5,7 @@ NOTE_SCOPE = '#notes-page .note-gadget'
   sign_in user
   visit '/preferences#appearance'
   select 'シンプル', from: 'テーマ'
-  visit '/preferences#gadgets'
+  find("[data-preferences-nav='gadgets']").click
   check 'ノートを表示する'
   click_on '保存'
   assert has_text?('設定を保存しました。')
@@ -16,7 +16,7 @@ end
   sign_in user
   visit '/preferences#appearance'
   select 'モダン', from: 'テーマ'
-  visit '/preferences#gadgets'
+  find("[data-preferences-nav='gadgets']").click
   check 'ノートを表示する'
   click_on '保存'
   assert has_text?('設定を保存しました。')

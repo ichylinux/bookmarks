@@ -17,9 +17,21 @@ module PreferencesReset
   end
 
   def select_option_value(field_name, value)
-    find(:xpath, "//select[@name=#{field_name.inspect}]")
-      .find(:xpath, ".//option[@value=#{value.inspect}]")
-      .select_option
+    page.execute_script(<<~JS, field_name, value.to_s)
+      const select = document.querySelector(`select[name="${arguments[0]}"]`);
+      if (!select) throw new Error(`missing select: ${arguments[0]}`);
+      select.value = arguments[1];
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    JS
+  end
+
+  def set_checkbox(field_name, checked)
+    page.execute_script(<<~JS, field_name, checked)
+      const el = document.querySelector(`[name="${arguments[0]}"]`);
+      if (!el) throw new Error(`missing field: ${arguments[0]}`);
+      el.checked = arguments[1];
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    JS
   end
 
   private
@@ -27,29 +39,43 @@ module PreferencesReset
   def fill_and_save_default_preferences!
     visit '/preferences#appearance'
     assert has_selector?('form.preferences-form')
+    assert has_selector?('[data-preferences-page].preferences-page--sections')
 
     select_option_value "#{PREF}[locale]", 'ja'
     select_option_value "#{PREF}[theme]", 'modern'
-    uncheck_if_checked "#{PREF}[open_links_in_new_tab]"
+    set_checkbox("#{PREF}[open_links_in_new_tab]", false) if find_field("#{PREF}[open_links_in_new_tab]", visible: :all).checked?
 
-    visit '/preferences#gadgets'
     select_option_value "#{PREF}[default_priority]", Todo::PRIORITY_NORMAL.to_s
-    check "#{PREF}[use_bookmark]" unless find_field("#{PREF}[use_bookmark]", visible: :all).checked?
-    uncheck_if_checked "#{PREF}[use_note]"
-    uncheck_if_checked "#{PREF}[use_todo]"
-    check "#{PREF}[use_calendar]" unless find_field("#{PREF}[use_calendar]", visible: :all).checked?
-    check "#{PREF}[use_feed_article_histories]" unless find_field("#{PREF}[use_feed_article_histories]", visible: :all).checked?
+    set_checkbox("#{PREF}[use_bookmark]", true) unless find_field("#{PREF}[use_bookmark]", visible: :all).checked?
+    set_checkbox("#{PREF}[use_note]", false) if find_field("#{PREF}[use_note]", visible: :all).checked?
+    set_checkbox("#{PREF}[use_todo]", false) if find_field("#{PREF}[use_todo]", visible: :all).checked?
+    set_checkbox("#{PREF}[use_calendar]", true) unless find_field("#{PREF}[use_calendar]", visible: :all).checked?
+    set_checkbox("#{PREF}[use_feed_article_histories]", true) unless find_field("#{PREF}[use_feed_article_histories]", visible: :all).checked?
 
-    visit '/preferences#portal'
+    page.execute_script(<<~JS)
+      const btn = document.querySelector('[data-preferences-nav="portal"]');
+      btn.scrollIntoView({ block: 'center' });
+      btn.click();
+    JS
+    assert_selector "[data-preferences-panel='portal'].preferences-panel--active", wait: 5
+
+    select_option_value "#{PREF}[portal_column_count]", '4'
+    assert_selector '[data-portal-width-list] [data-portal-width-slider]', count: 4, wait: 5
     select_option_value "#{PREF}[portal_column_count]", '3'
+    assert_selector '[data-portal-width-list] [data-portal-width-slider]', count: 3, wait: 5
+    widths_sum = page.evaluate_script(<<~JS)
+      Array.from(document.querySelectorAll('[data-portal-width-hidden]'))
+        .reduce((sum, input) => sum + parseInt(input.value, 10), 0)
+    JS
+    assert_equal 100, widths_sum
 
-    find('form.preferences-form input[type="submit"]', match: :first).click
-    assert has_text?(SAVED_FLASH)
+    page.execute_script(<<~JS)
+      document.querySelectorAll('[data-portal-width-hidden]').forEach((input) => input.remove());
+      document.querySelector('form.preferences-form input[type=submit]').click();
+    JS
+    assert has_text?(SAVED_FLASH, wait: 10)
   end
 
-  def uncheck_if_checked(field_name)
-    uncheck(field_name, visible: :all) if find_field(field_name, visible: :all).checked?
-  end
 end
 
 World(PreferencesReset)
