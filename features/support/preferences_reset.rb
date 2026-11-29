@@ -29,8 +29,8 @@ module PreferencesReset
 
   def set_checkbox(field_name, checked)
     page.execute_script(<<~JS, field_name, checked)
-      const el = document.querySelector(`[name="${arguments[0]}"]`);
-      if (!el) throw new Error(`missing field: ${arguments[0]}`);
+      const el = document.querySelector(`input[type="checkbox"][name="${arguments[0]}"]`);
+      if (!el) throw new Error(`missing checkbox: ${arguments[0]}`);
       el.checked = arguments[1];
       el.dispatchEvent(new Event('change', { bubbles: true }));
     JS
