@@ -77,7 +77,7 @@ spec:
         stage('artifact') {
           steps {
             container('kaniko') {
-              sh '/kaniko/executor -f `pwd`/Dockerfile.app -c `pwd` -d=${ECR}/${APP_NAME}/app:${RELEASE_TAG} ${KANIKO_OPTIONS}'
+              sh '/kaniko/executor -f `pwd`/Dockerfile.app -c `pwd` -d=${ECR}/${APP_NAME}/app:${RELEASE_TAG} --build-arg RELEASE_TAG=${RELEASE_TAG} ${KANIKO_OPTIONS}'
             }
           }
         }

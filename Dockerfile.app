@@ -6,6 +6,9 @@ EXPOSE 3000
 ARG rails_env=production
 ENV RAILS_ENV=${rails_env}
 
+ARG RELEASE_TAG=
+ENV RELEASE_TAG=${RELEASE_TAG}
+
 ADD Rakefile ./
 ADD config ./config
 RUN sudo chown -R ${USER}:${USER} ./ && \

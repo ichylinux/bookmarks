@@ -268,6 +268,8 @@ ja:
       section_portal_title: ポータル
       section_security_title: アカウントとセキュリティ
       nav_aria_label: 設定のセクション
+      section_about_title: アプリについて
+      app_version_label: バージョン
       submit: 保存
       email_registration_section_title: メールアドレス
       email_registration_link: 実メールアドレスを登録する

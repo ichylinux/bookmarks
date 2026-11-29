@@ -9,6 +9,7 @@
     [:portal, t('.section_portal_title')],
     [:security, t('.section_security_title')],
     [:connected_accounts, t('preferences.index.connected_accounts_section_title')],
+    [:about, t('.section_about_title')],
     [:account_deletion, t('preferences.index.account_deletion_section_title')],
   ]
 %>
@@ -195,6 +196,17 @@
         data-preferences-panel="connected_accounts">
         <%= render 'connected_accounts', user: @user, oauth_identities: @user.oauth_identities %>
       </div>
+
+      <section
+        id="preferences-panel-about"
+        class="preferences-section preferences-panel preferences-section--about"
+        data-preferences-panel="about">
+        <h2 class="preferences-section__heading"><%= t('.section_about_title') %></h2>
+        <p class="preferences-about-version">
+          <span class="preferences-about-version__label"><%= t('.app_version_label') %></span>
+          <span class="preferences-about-version__value"><%= Bookmarks::Version.display %></span>
+        </p>
+      </section>
 
       <div
         id="preferences-panel-account_deletion"
