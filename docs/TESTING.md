@@ -164,7 +164,7 @@ To add a new E2E scenario:
 1. Create or edit a `.feature` file in `features/` starting with `# language: ja`.
 2. Add step definitions in a corresponding file in `features/step_definitions/`.
 3. Use `features/support/login.rb`'s `sign_in(user)` helper for authentication — it handles the two-step TOTP flow automatically.
-4. Use `features/support/preferences_reset.rb`'s `reset_preferences_via_browser!` to reset preference state between scenarios (call via the `Login#sign_in` helper which invokes this automatically).
+4. Use `features/support/preferences_reset.rb`'s `reset_preferences_via_browser!` to reset preference state between scenarios (call via the `Login#sign_in` helper which invokes this automatically). It is a no-op under the `:rack_test` driver. Because `/preferences` shows one section at a time, open the right section first (visit `/preferences#<section>` or click `[data-preferences-nav="<section>"]`) and use the module's `select_option_value` / `set_checkbox` helpers, which set fields via JavaScript so fields in hidden panels can still be changed.
 
 Hooks in `features/support/hooks.rb` run `Capybara.reset_sessions!`, clear transient DB records (`MastodonAccount`, `XAccount`, `XApiCall`, `VisitedLink`), and resize the browser to 1280×800 before each scenario. Preference state is reset via the `/preferences` UI form (not direct ActiveRecord writes) to avoid cross-connection snapshot issues. The daddy gem's Cucumber Rails integration sets `DatabaseCleaner.strategy = :truncation`.
 

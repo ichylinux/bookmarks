@@ -17,6 +17,7 @@ A personal dashboard for bookmarks, feeds, to-dos, notes, calendar, and social t
 - **Gadget settings** — Feed, X, and Mastodon gadgets open a settings dialog from their header
 - **Authentication** — Devise with two-factor authentication (TOTP) and OmniAuth (Google, X, Facebook, Mastodon)
 - **Themes** — Modern, Classic, and Simple themes switchable from the preferences page
+- **Preferences** — `/preferences` is split into sections (email registration when no real address is set, appearance, gadgets, portal, security, connected accounts, about, account deletion) chosen from a left-hand nav; the about section shows the running app version
 
 ## Tech Stack
 

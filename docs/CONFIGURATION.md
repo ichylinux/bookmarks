@@ -61,6 +61,7 @@ Mastodon provider is configured with placeholder client credentials in `config/i
 | `APP_HOST` | Optional | `localhost` | Host used in mailer URL generation (production `app_config.yml`) |
 | `BOOKMARKS_OTP_LENGTH` | Optional | `6` | Defined in `config/app_config.yml` as `otp_length`, but not read anywhere in application code — `app/models/user.rb` calls `ROTP::TOTP.new` without a `digits:` option, so this variable has no effect on TOTP code length (ROTP's built-in 6-digit default applies regardless) |
 | `SMTP_FROM` | Optional | `from@example.com` | Mailer sender address used by Devise and production ActionMailer |
+| `RELEASE_TAG` | Optional | — | App version shown in the preferences "about" section (`Bookmarks::Version.display` in `lib/bookmarks/version.rb`). Jenkins passes it to `Dockerfile.app` as a build arg, which bakes it into the image as an env var. When unset, development and test fall back to `git describe --tags --always --dirty`; production shows `unknown`. |
 | `RAILS_ENV` | Optional | `development` (Rails default); Docker image sets `production` | Rails environment. `Dockerfile.app` builds with `RAILS_ENV=production`. |
 
 ### Email / AWS SES (production only)
@@ -240,7 +241,7 @@ Environment-specific files live in `config/environments/`.
 ### Docker images
 
 - `Dockerfile.test` — sets `CI=jenkins` and `RAILS_ENV=test` at image build time; used by Jenkins unit and features stages.
-- `Dockerfile.app` — sets `RAILS_ENV=production` (build arg `rails_env`, default `production`); `SECRET_KEY_BASE=dummy` only during `dad:setup:app` and `assets:precompile`.
+- `Dockerfile.app` — sets `RAILS_ENV=production` (build arg `rails_env`, default `production`); build arg `RELEASE_TAG` (passed by the Jenkins `artifact` stage) becomes the `RELEASE_TAG` env var; `SECRET_KEY_BASE=dummy` only during `dad:setup:app` and `assets:precompile`. `.dockerignore` excludes `.git`, so the image cannot fall back to `git describe`.
 - `Dockerfile.base` — production gem bundle (`bundle config without 'itamae development test'`); `SECRET_KEY_BASE=dummy` only during `dad:setup:base`.
 
 ### Kubernetes (`config/kustomize/`)

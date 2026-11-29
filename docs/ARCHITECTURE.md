@@ -114,7 +114,9 @@ app/
   assets/            # Sprockets JS/CSS; themes under stylesheets/themes/;
                      # visited_links.js records gadget-link clicks and likes;
                      # gadget_header_settings.js drives gadget settings dialogs;
-                     # portal_lazy.js defers column XHRs on mobile
+                     # portal_lazy.js defers column XHRs on mobile;
+                     # preferences_sections.js switches /preferences sections
+                     # from the left nav (URL hash, e.g. #portal)
 config/
   routes.rb          # All routes; guards model loading for dad:setup tasks
   application.rb     # AR Encryption keys, timezone (Tokyo), i18n (ja default, ja+en)
@@ -122,6 +124,9 @@ config/
   app_config.yml     # OmniAuth client IDs/secrets and other app-level config
   environments/      # Per-environment overrides (development, test, production)
 lib/
+  bookmarks/
+    version.rb       # Bookmarks::Version.display — RELEASE_TAG, else git describe
+                     # in development/test, else "unknown"
   omniauth/
     strategies/      # Custom Mastodon OAuth2 strategy with dynamic instance
                      # registration and per-request app credential lookup
