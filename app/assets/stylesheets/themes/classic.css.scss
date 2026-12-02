@@ -416,3 +416,86 @@
     border-color: #1d4ed8;
   }
 }
+
+.classic .auth-shell {
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.classic .auth-brand-panel {
+  background: #f5f5f5;
+  color: #1a1a1a;
+}
+
+.classic .auth-brand-panel::before {
+  background: none;
+  content: none;
+}
+
+.classic .auth-brand-panel .auth-intro.auth-brand-tagline,
+.classic .auth-brand-title {
+  color: #1a1a1a;
+}
+
+.classic .auth-highlight {
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+}
+
+.classic .auth-highlight-icon,
+.classic .auth-highlight-text {
+  color: #1a1a1a;
+}
+
+.classic .auth-card {
+  background: #fff;
+  border-color: #d1d5db;
+}
+
+.classic .auth-input {
+  border: 1px solid #ccc;
+  border-radius: 3px;
+}
+
+.classic .auth-input:focus {
+  border-color: #333;
+  box-shadow: none;
+}
+
+.classic .auth-submit,
+.classic .auth-submit--secondary,
+.classic .auth-oauth-btn {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.classic .auth-submit,
+.classic .auth-submit--secondary {
+  background: #f5f5f5;
+  border: 1px solid #c4c4c4;
+  color: #3a3a3a;
+}
+
+.classic .auth-submit:hover,
+.classic .auth-submit:active,
+.classic .auth-submit--secondary:hover,
+.classic .auth-submit--secondary:active {
+  background: #ebebeb;
+  box-shadow: none;
+  transform: none;
+}
+
+.classic .auth-oauth-btn:hover,
+.classic .auth-oauth-btn:active {
+  box-shadow: none;
+  transform: none;
+}
+
+.classic .auth-links a,
+.classic .auth-links a:hover,
+.classic .auth-footer a,
+.classic .auth-footer a:hover {
+  color: #333;
+}
