@@ -524,7 +524,7 @@ class PreferencesControllerTest < ActionDispatch::IntegrationTest
     assert_select '.preferences-about-version__value', text: Bookmarks::Version::UNKNOWN
   end
 
-  def test_サインイン済み画面は保存済みテーマをlocalStorageに書く
+  def test_設定画面の表示だけではテーマをlocalStorageに書かない
     key = ApplicationHelper::THEME_STORAGE_KEY
 
     %w[classic simple modern].each do |theme|
@@ -534,9 +534,8 @@ class PreferencesControllerTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "body.#{theme}"
-      assert_includes response.body, "localStorage.setItem('#{key}', '#{theme}')",
-        "expected stored theme #{theme}"
-      assert_not_includes response.body, "localStorage.getItem('#{key}')"
+      assert_not_includes response.body, "localStorage.setItem('#{key}', '#{theme}')",
+        "theme should not be synced on mere GET"
     end
   end
 
@@ -559,12 +558,17 @@ class PreferencesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  def test_許可されていないテーマはlocalStorageにmodernと書く
+  def test_許可されていないテーマは保存時にlocalStorageへmodernと書く
     user.preference.update_column(:theme, 'unknown')
     sign_in user
-    get preferences_path
+    patch preference_path(user), params: {
+      user: {
+        preference_attributes: preference_params.merge(id: user.preference.id, theme: 'modern')
+      }
+    }
 
-    assert_response :success
+    assert_redirected_to preferences_path
+    follow_redirect!
     assert_select 'body.modern'
     key = ApplicationHelper::THEME_STORAGE_KEY
     assert_includes response.body, "localStorage.setItem('#{key}', 'modern')"

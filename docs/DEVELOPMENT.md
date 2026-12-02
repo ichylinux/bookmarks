@@ -98,6 +98,7 @@ Rules:
 - Allowed globals (from `eslint.config.mjs`): `$`, `jQuery`, `ActionCable`, `App`, `MOBILE_MQ`.
 - AJAX POST handlers (for example `visited_links.js`) use `$.ajax` with Rails CSRF; `jquery` must load before `rails-ujs` in `application.js`. Forms inside gadget settings dialogs submit via rails-ujs (`ajax:success` / `ajax:error`).
 - Wrap every `localStorage` access in `try`/`catch` (see `visited_links.js`, `portal_mobile_tabs.js`).
+- Inline `<script>` without `async`/`defer` blocks HTML parsing until it runs. Put these at the **end of the rendered body content** when execution can wait (e.g. preference save side effects). Keep them in `<head>` or at the start of `<body>` only when order matters first paint or redirect (`applyStoredAuthTheme`, guest sign-in redirect, portal column prehydration).
 
 Run linting before every commit:
 

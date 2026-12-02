@@ -23,13 +23,11 @@
         })();
       </script>
     <% elsif user_signed_in? %>
-      <% theme_for_storage = Preference::THEME_IDS.include?(favorite_theme) ? favorite_theme : 'modern' %>
       <meta name="bookmarks-session-active" content="1" />
       <script>
         (function recordLoggedInBefore() {
           try {
             window.localStorage.setItem('<%= ApplicationHelper::LOGGED_IN_BEFORE_STORAGE_KEY %>', '1');
-            window.localStorage.setItem('<%= ApplicationHelper::THEME_STORAGE_KEY %>', '<%= j theme_for_storage %>');
           } catch (e) {
             // Ignore localStorage access errors in private mode or restricted browsers.
           }

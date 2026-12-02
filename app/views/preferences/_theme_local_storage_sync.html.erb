@@ -1,0 +1,9 @@
+<script>
+  (function syncThemeToLocalStorage() {
+    try {
+      window.localStorage.setItem('<%= ApplicationHelper::THEME_STORAGE_KEY %>', '<%= j favorite_theme %>');
+    } catch (e) {
+      // Ignore localStorage access errors in private mode or restricted browsers.
+    }
+  })();
+</script>
