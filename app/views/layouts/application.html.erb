@@ -23,7 +23,7 @@
         })();
       </script>
     <% elsif user_signed_in? %>
-      <% theme_for_storage = ApplicationHelper::THEME_IDS.include?(favorite_theme) ? favorite_theme : 'modern' %>
+      <% theme_for_storage = Preference::THEME_IDS.include?(favorite_theme) ? favorite_theme : 'modern' %>
       <meta name="bookmarks-session-active" content="1" />
       <script>
         (function recordLoggedInBefore() {
@@ -46,7 +46,7 @@
           var theme = 'modern';
           try {
             var stored = window.localStorage.getItem('<%= ApplicationHelper::THEME_STORAGE_KEY %>');
-            if (<%= ApplicationHelper::THEME_IDS.map { |id| "stored === '#{j(id)}'" }.join(' || ').html_safe %>) {
+            if (<%= Preference::THEME_IDS.map { |id| "stored === '#{j(id)}'" }.join(' || ').html_safe %>) {
               theme = stored;
             }
           } catch (e) {

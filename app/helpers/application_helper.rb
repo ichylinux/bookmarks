@@ -35,7 +35,6 @@ module ApplicationHelper
 
   LOGGED_IN_BEFORE_STORAGE_KEY = 'bookmarksHasLoggedIn'
   THEME_STORAGE_KEY = 'bookmarksTheme'
-  THEME_IDS = %w[modern classic simple].freeze
   PENDING_VISITED_LINKS_STORAGE_KEY = 'bookmarksPendingVisitedLinks'
   MASTODON_INSTANCE_STORAGE_KEY = 'bookmarksMastodonInstance'
   EXPLICIT_LANDING_PARAM = :landing

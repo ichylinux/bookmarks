@@ -11,6 +11,34 @@ class PreferenceTest < ActiveSupport::TestCase
     assert_nil p.font_size
   end
 
+  def test_テーマは選択肢のみ有効
+    p = Preference.default_preference(user)
+
+    Preference::THEME_IDS.each do |theme|
+      p.theme = theme
+      assert p.valid?, "#{theme} should be valid"
+    end
+
+    p.theme = nil
+    assert p.valid?, 'nil should fall back at render time'
+
+    p.theme = 'unknown'
+    assert_not p.valid?
+  end
+
+  def test_不正なテーマはmodernに正規化される
+    p = Preference.default_preference(user)
+
+    p.theme = nil
+    assert_equal Preference::THEME_MODERN, p.normalized_theme
+
+    p.theme = 'unknown'
+    assert_equal Preference::THEME_MODERN, p.normalized_theme
+
+    p.theme = Preference::THEME_SIMPLE
+    assert_equal Preference::THEME_SIMPLE, p.normalized_theme
+  end
+
   def test_文字サイズは選択肢のみ有効
     p = Preference.default_preference(user)
 

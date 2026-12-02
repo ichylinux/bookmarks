@@ -1,11 +1,14 @@
 class Preference < ApplicationRecord
-  FONT_SIZE_LARGE = 'large'.freeze
-  FONT_SIZE_MEDIUM = 'medium'.freeze
-  FONT_SIZE_SMALL = 'small'.freeze
+  THEME_IDS = [
+    THEME_MODERN = 'modern',
+    THEME_CLASSIC = 'classic',
+    THEME_SIMPLE = 'simple'
+  ].freeze
+
   FONT_SIZES = [
-    FONT_SIZE_LARGE,
-    FONT_SIZE_MEDIUM,
-    FONT_SIZE_SMALL
+    FONT_SIZE_LARGE = 'large',
+    FONT_SIZE_MEDIUM = 'medium',
+    FONT_SIZE_SMALL = 'small'
   ].freeze
 
   PORTAL_COLUMN_COUNTS = [3, 4].freeze
@@ -21,6 +24,7 @@ class Preference < ApplicationRecord
   belongs_to :user, inverse_of: 'preference'
 
   validates :font_size, inclusion: { in: FONT_SIZES }, allow_nil: true
+  validates :theme, inclusion: { in: THEME_IDS }, allow_nil: true
   validates :locale, inclusion: { in: SUPPORTED_LOCALES }, allow_nil: true
   validates :portal_column_count, inclusion: { in: PORTAL_COLUMN_COUNTS }
   validates :show_icons, inclusion: { in: [true, false] }
@@ -43,7 +47,7 @@ class Preference < ApplicationRecord
   def self.default_preference(user)
     ret = self.new(user: user)
     ret.default_priority = Todo::PRIORITY_NORMAL
-    ret.theme = "modern"
+    ret.theme = THEME_MODERN
     ret.use_bookmark = true
     ret.use_todo = true
     ret.use_calendar = true
@@ -61,6 +65,12 @@ class Preference < ApplicationRecord
 
   def normalized_font_size
     self.class.normalize_font_size(font_size)
+  end
+
+  def normalized_theme
+    return THEME_MODERN unless THEME_IDS.include?(theme)
+
+    theme
   end
 
   def effective_portal_column_widths

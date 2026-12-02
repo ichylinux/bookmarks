@@ -2,8 +2,7 @@ module WelcomeHelper
 
   def favorite_theme
     return 'modern' unless user_signed_in?
-    return 'modern' unless current_user.preference.present?
-    return current_user.preference.theme.presence || 'modern'
+    current_user.preference.normalized_theme
   end
 
   def font_size_class

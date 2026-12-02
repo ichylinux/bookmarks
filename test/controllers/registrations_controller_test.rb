@@ -56,7 +56,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'body.auth-flow'
     assert_select 'body.font-size-medium'
     assert_select 'body.no-icons', count: 0
-    ApplicationHelper::THEME_IDS.each do |theme|
+    Preference::THEME_IDS.each do |theme|
       assert_select "body.#{theme}", count: 0
     end
 
@@ -70,7 +70,7 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
 
     reader = body[reader_at...header_at]
     assert_includes reader, 'classList.add'
-    ApplicationHelper::THEME_IDS.each do |theme_id|
+    Preference::THEME_IDS.each do |theme_id|
       assert_includes reader, "stored === '#{theme_id}'"
     end
     assert_not_includes body, "localStorage.setItem('#{key}'"

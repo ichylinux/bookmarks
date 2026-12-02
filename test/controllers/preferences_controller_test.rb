@@ -560,11 +560,12 @@ class PreferencesControllerTest < ActionDispatch::IntegrationTest
   end
 
   def test_許可されていないテーマはlocalStorageにmodernと書く
-    user.preference.update!(theme: 'unknown')
+    user.preference.update_column(:theme, 'unknown')
     sign_in user
     get preferences_path
 
     assert_response :success
+    assert_select 'body.modern'
     key = ApplicationHelper::THEME_STORAGE_KEY
     assert_includes response.body, "localStorage.setItem('#{key}', 'modern')"
     assert_not_includes response.body, "localStorage.setItem('#{key}', 'unknown')"
