@@ -97,4 +97,39 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'input#mastodon_instance[name=instance]'
   end
 
+  def test_サインイン画面は保存済みテーマを読みサーバーはテーマクラスを描画しない
+    get new_user_session_path
+    assert_response :success
+    assert_auth_page_reads_stored_theme
+  end
+
+  private
+
+  def assert_auth_page_reads_stored_theme
+    assert_select 'body.auth-flow'
+    assert_select 'body.font-size-medium'
+    assert_select 'body.no-icons', count: 0
+    ApplicationHelper::THEME_IDS.each do |theme|
+      assert_select "body.#{theme}", count: 0
+    end
+
+    body = response.body
+    key = ApplicationHelper::THEME_STORAGE_KEY
+    reader_at = body.index("localStorage.getItem('#{key}')")
+    header_at = body.index('id="header"')
+    assert reader_at, 'auth page should read the stored theme'
+    assert header_at, 'auth page should render the header'
+    assert_operator reader_at, :<, header_at
+
+    reader = body[reader_at...header_at]
+    assert_includes reader, 'classList.add'
+    ApplicationHelper::THEME_IDS.each do |theme_id|
+      assert_includes reader, "stored === '#{theme_id}'"
+    end
+    assert_not_includes body, "localStorage.setItem('#{key}'"
+
+    body_tag_end = body.index('>', body.index('<body'))
+    assert_match(/\A\s*<script\b/, body[(body_tag_end + 1)..reader_at])
+  end
+
 end

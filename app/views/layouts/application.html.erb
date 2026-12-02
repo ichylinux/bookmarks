@@ -23,11 +23,13 @@
         })();
       </script>
     <% elsif user_signed_in? %>
+      <% theme_for_storage = ApplicationHelper::THEME_IDS.include?(favorite_theme) ? favorite_theme : 'modern' %>
       <meta name="bookmarks-session-active" content="1" />
       <script>
         (function recordLoggedInBefore() {
           try {
             window.localStorage.setItem('<%= ApplicationHelper::LOGGED_IN_BEFORE_STORAGE_KEY %>', '1');
+            window.localStorage.setItem('<%= ApplicationHelper::THEME_STORAGE_KEY %>', '<%= j theme_for_storage %>');
           } catch (e) {
             // Ignore localStorage access errors in private mode or restricted browsers.
           }
@@ -36,7 +38,23 @@
     <% end %>
   </head>
 
-  <body class="<%= [favorite_theme, font_size_class, no_icons_class, ('auth-flow' if auth_flow_page?)].compact.join(' ').strip %>">
+  <% on_auth_flow = auth_flow_page? %>
+  <body class="<%= [(favorite_theme unless on_auth_flow), font_size_class, no_icons_class, ('auth-flow' if on_auth_flow)].compact.join(' ').strip %>">
+    <% if on_auth_flow %>
+      <script>
+        (function applyStoredAuthTheme() {
+          var theme = 'modern';
+          try {
+            var stored = window.localStorage.getItem('<%= ApplicationHelper::THEME_STORAGE_KEY %>');
+            if (<%= ApplicationHelper::THEME_IDS.map { |id| "stored === '#{j(id)}'" }.join(' || ').html_safe %>) {
+              theme = stored;
+            }
+          } catch (e) {
+          }
+          document.body.classList.add(theme);
+        })();
+      </script>
+    <% end %>
     <%= render 'layouts/header' %>
 
     <div class="wrapper">

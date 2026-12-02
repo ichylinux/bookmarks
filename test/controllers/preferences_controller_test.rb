@@ -524,4 +524,50 @@ class PreferencesControllerTest < ActionDispatch::IntegrationTest
     assert_select '.preferences-about-version__value', text: Bookmarks::Version::UNKNOWN
   end
 
+  def test_サインイン済み画面は保存済みテーマをlocalStorageに書く
+    key = ApplicationHelper::THEME_STORAGE_KEY
+
+    %w[classic simple modern].each do |theme|
+      user.preference.update!(theme: theme)
+      sign_in user
+      get preferences_path
+
+      assert_response :success
+      assert_select "body.#{theme}"
+      assert_includes response.body, "localStorage.setItem('#{key}', '#{theme}')",
+        "expected stored theme #{theme}"
+      assert_not_includes response.body, "localStorage.getItem('#{key}')"
+    end
+  end
+
+  def test_テーマ保存後の設定画面はlocalStorageに保存値を書く
+    key = ApplicationHelper::THEME_STORAGE_KEY
+
+    %w[classic simple].each do |theme|
+      sign_in user
+      patch preference_path(user), params: {
+        user: {
+          preference_attributes: preference_params.merge(id: user.preference.id, theme: theme)
+        }
+      }
+
+      assert_redirected_to preferences_path
+      assert_equal theme, user.preference.reload.theme
+      follow_redirect!
+      assert_includes response.body, "localStorage.setItem('#{key}', '#{theme}')",
+        "expected stored theme #{theme} after save"
+    end
+  end
+
+  def test_許可されていないテーマはlocalStorageにmodernと書く
+    user.preference.update!(theme: 'unknown')
+    sign_in user
+    get preferences_path
+
+    assert_response :success
+    key = ApplicationHelper::THEME_STORAGE_KEY
+    assert_includes response.body, "localStorage.setItem('#{key}', 'modern')"
+    assert_not_includes response.body, "localStorage.setItem('#{key}', 'unknown')"
+  end
+
 end
