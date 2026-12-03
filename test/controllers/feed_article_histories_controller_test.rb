@@ -19,7 +19,7 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     VisitedLink.record!(@user, 'https://example.com/feed-a', title: 'Feed Headline', source: 'feed')
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     assert_includes response.body, 'Feed Headline'
@@ -32,7 +32,7 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     VisitedLink.record!(@user, 'https://example.com/feed-a', title: 'Feed Headline', source: 'feed',
                       gadget_id: feed.gadget_id)
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     assert_select 'ol li .history-gadget-label', text: feed.title, count: 1
@@ -49,7 +49,7 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
       visited_at: Time.current
     )
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     assert_select 'ol li .history-gadget-label',
@@ -60,7 +60,7 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     VisitedLink.record!(@user, 'https://example.com/feed-a', title: 'Feed Headline', source: 'feed')
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     assert_select 'ol li .history-gadget-label', count: 0
@@ -71,7 +71,7 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     VisitedLink.record!(@user, 'https://example.com/feed-a', title: 'Feed Headline', source: 'feed')
     VisitedLink.record!(@user, 'https://example.com/url-only')
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     assert_includes response.body, 'Feed Headline'
@@ -82,7 +82,7 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     VisitedLink.record!(@user, 'https://mastodon.example/@user/1', title: 'Mastodon Toot Headline', source: 'mastodon')
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     assert_includes response.body, 'Mastodon Toot Headline'
@@ -92,7 +92,7 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     VisitedLink.record!(@user, 'https://x.com/user/status/1', title: 'X Post Headline', source: 'x')
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     assert_includes response.body, 'X Post Headline'
@@ -102,7 +102,7 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     VisitedLink.record!(@user, 'https://example.com/feed-a', title: 'Feed Headline', source: 'feed')
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     label = I18n.t('feed_article_histories.index.sources.feed')
@@ -114,7 +114,7 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     VisitedLink.record!(@user, 'https://x.com/user/status/1', title: 'X Post Headline', source: 'x')
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     label = I18n.t('feed_article_histories.index.sources.x')
@@ -126,7 +126,7 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     VisitedLink.record!(@user, 'https://mastodon.example/@user/1', title: 'Mastodon Toot Headline', source: 'mastodon')
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     label = I18n.t('feed_article_histories.index.sources.mastodon')
@@ -145,7 +145,7 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     )
     link = VisitedLink.last
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     assert_select 'ol li time.history-visited-at[datetime=?]', link.visited_at.iso8601
@@ -160,7 +160,7 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
       VisitedLink.record!(@user, 'https://example.com/newer', title: 'Newer Article', source: 'feed')
     end
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     assert_operator response.body.index('Newer Article'), :<, response.body.index('Older Article')
@@ -171,7 +171,19 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     get feed_article_histories_path
 
     assert_response :success
+    assert_select '.history-empty', text: I18n.t('feed_article_histories.index.empty_liked')
+    assert_select 'a.history-filter-link--active[aria-current=page]',
+                  text: I18n.t('feed_article_histories.index.filter.liked'), count: 1
+  end
+
+  def test_index_all_filter_empty_message
+    sign_in @user
+    get feed_article_histories_path(liked: 0)
+
+    assert_response :success
     assert_select '.history-empty', text: I18n.t('feed_article_histories.index.empty')
+    assert_select 'a.history-filter-link--active[aria-current=page]',
+                  text: I18n.t('feed_article_histories.index.filter.all'), count: 1
   end
 
   def test_index_excludes_other_user_rows
@@ -182,6 +194,38 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_not_includes response.body, 'Other User Article'
+  end
+
+  def test_index_liked_zero_excludes_other_user_unliked_rows
+    sign_in @user
+    VisitedLink.record!(@user, 'https://example.com/mine', title: 'My Article', source: 'feed')
+    VisitedLink.record!(@other_user, 'https://example.com/other', title: 'Other User Article', source: 'feed')
+
+    get feed_article_histories_path(liked: 0)
+
+    assert_response :success
+    assert_includes response.body, 'My Article'
+    assert_not_includes response.body, 'Other User Article'
+  end
+
+  def test_index_excludes_other_user_liked_rows
+    sign_in @user
+    VisitedLink.record!(@user, 'https://example.com/mine-liked', title: 'My Liked Article', source: 'feed')
+    VisitedLink.find_by!(user_id: @user.id, url: 'https://example.com/mine-liked').update!(liked_at: Time.current)
+    VisitedLink.record!(@other_user, 'https://example.com/other-liked', title: 'Other User Liked Article', source: 'feed')
+    VisitedLink.find_by!(user_id: @other_user.id, url: 'https://example.com/other-liked').update!(liked_at: Time.current)
+
+    get feed_article_histories_path
+
+    assert_response :success
+    assert_includes response.body, 'My Liked Article'
+    assert_not_includes response.body, 'Other User Liked Article'
+
+    get feed_article_histories_path(liked: 1)
+
+    assert_response :success
+    assert_includes response.body, 'My Liked Article'
+    assert_not_includes response.body, 'Other User Liked Article'
   end
 
   def test_unauthenticated_redirects_to_sign_in
@@ -205,7 +249,7 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     @user.preference.update!(open_links_in_new_tab: true)
     VisitedLink.record!(@user, 'https://example.com/article', title: 'Article', source: 'feed')
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     assert_select 'ol li a[href=?][target=?][rel=?]', 'https://example.com/article', '_blank', 'noopener noreferrer', text: 'Article'
@@ -216,7 +260,7 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     @user.preference.update!(open_links_in_new_tab: false)
     VisitedLink.record!(@user, 'https://example.com/article', title: 'Article', source: 'feed')
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     assert_select 'ol li a[href=?]', 'https://example.com/article', text: 'Article'
@@ -227,26 +271,28 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     seed_history(Kaminari.config.default_per_page + 1)
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     assert_select 'ol li a', text: "History Item #{Kaminari.config.default_per_page}", count: 1
     assert_select 'ol li a', text: 'History Item 0', count: 0
     assert_select '.history-pagination--top nav.pagination', count: 1
     assert_select '.history-pagination--bottom nav.pagination', count: 1
+    assert_history_page_query(rel: 'next', liked: '0', page: '2')
   end
 
   def test_index_paginates_second_page
     sign_in @user
     seed_history(Kaminari.config.default_per_page + 1)
 
-    get feed_article_histories_path(page: 2)
+    get feed_article_histories_path(liked: 0, page: 2)
 
     assert_response :success
     assert_select 'ol li a', text: 'History Item 0', count: 1
     assert_select 'ol li a', text: "History Item #{Kaminari.config.default_per_page}", count: 0
     assert_select '.history-pagination--top nav.pagination', count: 1
     assert_select '.history-pagination--bottom nav.pagination', count: 1
+    assert_history_page_query(rel: 'prev', liked: '0', page: nil)
   end
 
   def test_index_shows_like_filter_links
@@ -254,9 +300,14 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     get feed_article_histories_path
 
     assert_response :success
-    assert_select '.history-filter-link', text: I18n.t('feed_article_histories.index.filter.all')
-    assert_select '.history-filter-link', text: I18n.t('feed_article_histories.index.filter.liked')
-    assert_select "a.history-filter-link--active[aria-current=page]", text: I18n.t('feed_article_histories.index.filter.all'), count: 1
+    assert_select 'a.history-filter-link[href=?]', feed_article_histories_path(liked: 0),
+                  text: I18n.t('feed_article_histories.index.filter.all')
+    assert_select 'a.history-filter-link[href=?]', feed_article_histories_path(liked: 1),
+                  text: I18n.t('feed_article_histories.index.filter.liked')
+    assert_select 'a.history-filter-link--active[aria-current=page]',
+                  text: I18n.t('feed_article_histories.index.filter.liked'), count: 1
+    assert_select 'a.history-filter-link--active',
+                  text: I18n.t('feed_article_histories.index.filter.all'), count: 0
   end
 
   def test_index_liked_filter_excludes_unliked_rows
@@ -270,6 +321,8 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, 'Liked Article'
     assert_not_includes response.body, 'Plain Article'
+    assert_select 'a.history-filter-link--active[aria-current=page]',
+                  text: I18n.t('feed_article_histories.index.filter.liked'), count: 1
   end
 
   def test_index_liked_filter_empty_message
@@ -285,7 +338,7 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     VisitedLink.record!(@user, 'https://example.com/article', title: 'Article', source: 'feed')
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     assert_select 'ol li.history-entry .entry-like-btn', count: 1
@@ -295,24 +348,145 @@ class FeedArticleHistoriesControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     seed_history(Kaminari.config.default_per_page)
 
-    get feed_article_histories_path
+    get feed_article_histories_path(liked: 0)
 
     assert_response :success
     assert_select 'ol li a', count: Kaminari.config.default_per_page
     assert_select 'nav.pagination', count: 0
   end
 
+  def test_index_without_params_hides_unliked_rows
+    sign_in @user
+    record_liked_and_plain
+
+    get feed_article_histories_path
+
+    assert_response :success
+    assert_includes response.body, 'Liked Article'
+    assert_not_includes response.body, 'Plain Article'
+  end
+
+  def test_index_liked_zero_includes_unliked_rows
+    sign_in @user
+    record_liked_and_plain
+
+    get feed_article_histories_path(liked: 0)
+
+    assert_response :success
+    assert_includes response.body, 'Liked Article'
+    assert_includes response.body, 'Plain Article'
+    assert_select 'a.history-filter-link--active[aria-current=page]',
+                  text: I18n.t('feed_article_histories.index.filter.all'), count: 1
+  end
+
+  def test_index_boolean_true_hides_unliked_rows
+    sign_in @user
+    record_liked_and_plain
+
+    get feed_article_histories_path(liked: true)
+
+    assert_response :success
+    assert_includes response.body, 'Liked Article'
+    assert_not_includes response.body, 'Plain Article'
+    assert_select 'a.history-filter-link--active[aria-current=page]',
+                  text: I18n.t('feed_article_histories.index.filter.liked'), count: 1
+  end
+
+  def test_index_empty_liked_param_hides_unliked_rows
+    sign_in @user
+    record_liked_and_plain
+
+    get feed_article_histories_path, params: { liked: '' }
+
+    assert_response :success
+    assert_includes response.body, 'Liked Article'
+    assert_not_includes response.body, 'Plain Article'
+    assert_select 'a.history-filter-link--active[aria-current=page]',
+                  text: I18n.t('feed_article_histories.index.filter.liked'), count: 1
+    assert_select 'a.history-filter-link--active',
+                  text: I18n.t('feed_article_histories.index.filter.all'), count: 0
+  end
+
+  def test_index_boolean_false_includes_unliked_rows
+    sign_in @user
+    record_liked_and_plain
+
+    get feed_article_histories_path(liked: 'false')
+
+    assert_response :success
+    assert_includes response.body, 'Liked Article'
+    assert_includes response.body, 'Plain Article'
+    assert_select 'a.history-filter-link--active[aria-current=page]',
+                  text: I18n.t('feed_article_histories.index.filter.all'), count: 1
+  end
+
+  def test_index_pagination_preserves_liked_filter
+    sign_in @user
+    per_page = Kaminari.config.default_per_page
+    seed_history(per_page + 1, liked: true)
+    VisitedLink.create!(
+      user: @user,
+      url: 'https://example.com/plain',
+      title: 'Plain Article',
+      source: 'feed',
+      visited_at: Time.utc(2026, 9, 22)
+    )
+
+    get feed_article_histories_path
+
+    assert_response :success
+    assert_select 'ol li a', text: "History Item #{per_page}", count: 1
+    assert_select 'ol li a', text: 'History Item 0', count: 0
+    assert_not_includes response.body, 'Plain Article'
+    assert_history_page_query(rel: 'next', liked: '1', page: '2')
+
+    get feed_article_histories_path(liked: 1)
+
+    assert_response :success
+    assert_history_page_query(rel: 'next', liked: '1', page: '2')
+
+    get feed_article_histories_path(page: 2)
+
+    assert_response :success
+    assert_select 'ol li a', text: 'History Item 0', count: 1
+    assert_select 'ol li a', text: 'History Item 1', count: 0
+    assert_not_includes response.body, 'Plain Article'
+    assert_history_page_query(rel: 'prev', liked: '1', page: nil)
+  end
+
   private
 
-  def seed_history(count)
+  def record_liked_and_plain
+    VisitedLink.record!(@user, 'https://example.com/liked', title: 'Liked Article', source: 'feed')
+    VisitedLink.find_by!(user_id: @user.id, url: 'https://example.com/liked').update!(liked_at: Time.current)
+    VisitedLink.record!(@user, 'https://example.com/plain', title: 'Plain Article', source: 'feed')
+  end
+
+  def seed_history(count, liked: false)
     count.times do |i|
-      VisitedLink.create!(
+      attrs = {
         user: @user,
         url: "https://example.com/hist-#{i}",
         title: "History Item #{i}",
         source: 'feed',
         visited_at: Time.utc(2026, 9, 21, 0, 0, i)
-      )
+      }
+      attrs[:liked_at] = Time.utc(2026, 9, 21, 0, 0, i) if liked
+      VisitedLink.create!(attrs)
+    end
+  end
+
+  def assert_history_page_query(rel:, liked:, page:)
+    ['.history-pagination--top', '.history-pagination--bottom'].each do |region|
+      assert_select "#{region} a[rel=#{rel}]" do |elements|
+        query = Rack::Utils.parse_query(URI.parse(elements.first['href']).query.to_s)
+        assert_equal liked, query['liked'], elements.first['href']
+        if page.nil?
+          assert_nil query['page'], elements.first['href']
+        else
+          assert_equal page, query['page'], elements.first['href']
+        end
+      end
     end
   end
 end
