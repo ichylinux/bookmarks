@@ -119,6 +119,11 @@ end
   capture
 end
 
+もし /^閲覧履歴の「すべて」を表示します。$/ do
+  click_link 'すべて'
+  capture
+end
+
 もし /^訪問済みリンクがサーバーに保存されるまで待ちます。$/ do
   raise 'run gadget visibility step first' if @_visited_gadget_link_href.blank?
 

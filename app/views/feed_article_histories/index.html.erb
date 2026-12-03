@@ -3,7 +3,7 @@
 <div id="history-page" class="history-page">
   <nav class="history-filter-bar" aria-label="<%= t('feed_article_histories.index.filter_aria_label') %>">
     <%= link_to t('feed_article_histories.index.filter.all'),
-                feed_article_histories_path,
+                feed_article_histories_path(liked: 0),
                 class: "history-filter-link#{' history-filter-link--active' unless @filter_liked}",
                 aria: (@filter_liked ? {} : { current: 'page' }) %>
     <%= link_to t('feed_article_histories.index.filter.liked'),
@@ -12,7 +12,7 @@
                 aria: (@filter_liked ? { current: 'page' } : {}) %>
   </nav>
 
-  <% pagination_params = @filter_liked ? { liked: 1 } : {} %>
+  <% pagination_params = @filter_liked ? { liked: 1 } : { liked: 0 } %>
   <% if @feed_article_histories.total_pages > 1 %>
     <div class="history-pagination history-pagination--top">
       <%= paginate @feed_article_histories, params: pagination_params %>
