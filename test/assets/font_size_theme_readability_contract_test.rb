@@ -24,7 +24,22 @@ class FontSizeThemeReadabilityContractTest < ActiveSupport::TestCase
 
   test 'simple history surfaces use rem values for readability scaling' do
     assert_match(/\.history-empty\s*\{[^}]*font-size:\s*0\.875rem/, @simple)
-    assert_match(/\.history-entry[\s\S]*?>\s*a\s*\{[^}]*font-size:\s*0\.875rem/, @simple)
-    assert_match(/\.history-meta\s*\{[^}]*font-size:\s*0\.8125rem/, @simple)
+    assert_match(/\.history-entry\s*\{[^}]*display:\s*grid/, @common)
+    assert_no_match(/\.history-entry[\s\S]*?>\s*a\s*\{[^}]*font-size\s*:/, @simple)
+    assert_no_match(/\.history-meta\s*\{[^}]*font-size\s*:/, @simple)
+  end
+
+  test 'common history title link is 0.875rem and meta is 0.8125rem' do
+    assert_match(/\.history-entry[\s\S]*?>\s*a\s*\{[^}]*font-size:\s*0\.875rem/, @common)
+    meta = @common[/\.history-meta\s*\{[^}]*\}/]
+    assert_match(/font-size:\s*0\.8125rem/, meta)
+    assert_no_match(/font-size:\s*0\.875rem/, meta)
+  end
+
+  test 'modern and classic do not declare history title or meta font size' do
+    [@modern, @classic].each do |theme|
+      assert_no_match(/\.history-entry\b[\s\S]{0,1200}?font-size\s*:/, theme)
+      assert_no_match(/\.history-meta\b[\s\S]{0,400}?font-size\s*:/, theme)
+    end
   end
 end
