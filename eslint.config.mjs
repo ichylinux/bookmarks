@@ -32,5 +32,13 @@ export default [
         MOBILE_MQ: 'readonly',
       },
     },
-  }
+  },
+  {
+    files: ['app/assets/javascripts/x_fetch_queue.js'],
+    languageOptions: {
+      globals: {
+        module: 'readonly',
+      },
+    },
+  },
 ];

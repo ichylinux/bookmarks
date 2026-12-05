@@ -1,12 +1,36 @@
 <script>
   $(document).ready(function() {
+    function xAccountDomOrder() {
+      var columnIndex = <%= local_assigns.fetch(:column_index, 0) %>;
+      var gadgetId = '<%= gadget.gadget_id %>';
+      var column = document.getElementById('column_' + columnIndex);
+      var gadgets = (column || document).querySelectorAll('.gadget');
+      for (var i = 0; i < gadgets.length; i++) {
+        if (gadgets[i].id === gadgetId) return [columnIndex, i];
+      }
+      return [Number.MAX_SAFE_INTEGER];
+    }
+
     window.portalLazy.register(<%= local_assigns.fetch(:column_index, 0) %>, function() {
-      $.get('<%= x_account_path(gadget, format: :html) %>', {format: 'html'}, function(html) {
-        $('#<%= gadget.gadget_id %>').html(html);
-      })
-      .fail(function(xhr, status, error) {
-        const container = $('#<%= gadget.gadget_id %>');
-        container.find('ol li span').first().text(container.data('fetchFailedMessage') + '(' + xhr.status + ')');
+      window.xFetchQueue.enqueue(xAccountDomOrder(), function() {
+        return $.ajax({
+          url: '<%= x_account_path(gadget, format: :html) %>',
+          data: { format: 'html' },
+          timeout: 30000
+        }).done(function(html) {
+          try {
+            $('#<%= gadget.gadget_id %>').html(html);
+          } catch {
+            // 描画の例外でコールバック連鎖が切れると後続の取得が始まらない
+          }
+        }).fail(function(xhr) {
+          try {
+            const container = $('#<%= gadget.gadget_id %>');
+            container.find('ol li span').first().text(container.data('fetchFailedMessage') + '(' + xhr.status + ')');
+          } catch {
+            // 失敗表示の例外でコールバック連鎖が切れると後続の取得が始まらない
+          }
+        });
       });
     });
   });

@@ -24,9 +24,20 @@ $(document).ready(() => {
     const domPrefix = $form.data('gadgetDomPrefix');
     if (!gadgetId || !gadgetUrl || !domPrefix) return;
 
-    $.get(gadgetUrl, { format: 'html' }, function(html) {
-      $('#' + domPrefix + gadgetId).html(html);
-    });
+    const request = function() {
+      $.get(gadgetUrl, { format: 'html' }, function(html) {
+        $('#' + domPrefix + gadgetId).html(html);
+      });
+    };
+
+    // 初回表示の X 取得は xFetchQueue が直列化する。設定保存後の再読込は
+    // その順番を待たず、キューと並行しうる即時実行にする。
+    if (domPrefix === 'x_account_' && window.xFetchQueue) {
+      window.xFetchQueue.runNow(request);
+      return;
+    }
+
+    request();
   }
 
   // 再読込（feeds#show）はリモートの RSS を取り直すため、応答まで数秒かかったり

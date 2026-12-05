@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# JS のユニットテストを Node 標準テストランナーで実行する。
+# Rails も DB もブラウザも不要。npm 依存なし。
+#
+#   bin/test-js
+#   bin/test-js test/javascript/x_fetch_queue_test.mjs
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "node が見つかりません。Node.js 22 以上をインストールしてください。" >&2
+  exit 1
+fi
+
+required_major=22
+actual_major="$(node -p 'process.versions.node.split(".")[0]')"
+if [ "$actual_major" -lt "$required_major" ]; then
+  echo "Node.js ${required_major} 以上が必要です（現在: $(node -v)）。" >&2
+  echo "node:test の実行に依存しています。" >&2
+  exit 1
+fi
+
+if [ "$#" -gt 0 ]; then
+  targets=("$@")
+else
+  targets=()
+  if [ -d test/javascript ]; then
+    while IFS= read -r -d '' file; do
+      targets+=("$file")
+    done < <(find test/javascript -type f -name '*_test.mjs' -print0 | sort -z)
+  fi
+  if [ "${#targets[@]}" -eq 0 ]; then
+    echo "JS テストが 1 件も見つかりません（test/javascript/**/*_test.mjs）。" >&2
+    exit 1
+  fi
+fi
+
+exec node --test \
+  --test-reporter=./test/javascript/support/summary_reporter.mjs \
+  "${targets[@]}"

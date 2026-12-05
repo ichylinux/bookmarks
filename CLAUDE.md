@@ -2,13 +2,14 @@
 
 ## Test commands
 
-Three suites must be considered:
+Four suites must be considered:
 
 | Suite | Command | Purpose |
 |-------|---------|---------|
 | Lint | `yarn run lint` | ESLint |
 | Minitest | `bin/rails test` | Unit + integration |
 | Cucumber | `bundle exec rake dad:test` | E2E (custom rake task — spawns Rails server + headless Chrome automatically; do **not** use `bundle exec cucumber` directly) |
+| JS | `bin/test-js` | JS unit (`node:test`, Node 22+). No npm dependencies |
 
 ## Test scoping policy (IMPORTANT)
 
@@ -26,6 +27,7 @@ Full suites take a long time, and failures unrelated to the change bury the feed
 | Minitest — one directory | `bin/rails test test/models` |
 | Cucumber — one feature | `bundle exec rake dad:test features/02.タスク.feature` |
 | Cucumber — one scenario (line) | `bundle exec rake dad:test features/02.タスク.feature:23` |
+| JS — one file | `bin/test-js test/javascript/x_fetch_queue_test.mjs` |
 
 `dad:test` forwards any feature paths it receives (line numbers included) straight to cucumber. Called with no arguments it runs all of `features`, so **always pass a path**.
 
@@ -33,6 +35,8 @@ To check step-definition resolution quickly without running a browser, add `DRY_
 `DRY_RUN=1 bundle exec rake dad:test features/02.タスク.feature`
 
 `yarn run lint` is fast — keep running it in full.
+
+`bin/test-js` is fast. With no arguments it runs every `test/javascript/**/*_test.mjs`; pass a file path to scope it.
 
 ### Choosing the related tests
 
