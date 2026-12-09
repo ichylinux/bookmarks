@@ -59,6 +59,8 @@ class Portal < ApplicationRecord
     end
 
     if user.preference.use_todo?
+      # ガジェットは優先度・タイトル順（タイトルは日付始まりが多いため予定順になる）。
+      # /todos 一覧の更新日時降順とは意図的に異なる（docs/ARCHITECTURE.md 参照）
       todos = Todo.where(user_id: user.id).not_deleted.not_done.order(:priority, :title)
       gadget = TodoGadget.new(todos) 
       ret[gadget.gadget_id] = gadget
