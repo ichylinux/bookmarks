@@ -6,7 +6,9 @@ class TodosController < ApplicationController
     scope = Todo.where(user_id: current_user).not_deleted
     scope = scope.not_done if @filter == 'not_done'
     scope = scope.done_tasks if @filter == 'done'
-    @todos = scope.order(:title)
+    # フィルタに関係なく更新日時の降順。ポータルのタスクガジェット（Portal#get_gadgets）は
+    # 優先度・タイトル順で、意図的に異なる（docs/ARCHITECTURE.md 参照）
+    @todos = scope.order(updated_at: :desc, id: :desc)
   end
 
   def new
