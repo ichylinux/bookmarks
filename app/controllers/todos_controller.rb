@@ -6,7 +6,7 @@ class TodosController < ApplicationController
     scope = Todo.where(user_id: current_user).not_deleted
     scope = scope.not_done if @filter == 'not_done'
     scope = scope.done_tasks if @filter == 'done'
-    @todos = scope.order(:title)
+    @todos = @filter == 'done' ? scope.order(updated_at: :desc, id: :desc) : scope.order(:title)
   end
 
   def new

@@ -47,6 +47,20 @@ class TodosControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type=checkbox][id=todo_done_#{todo_not_done.id}]", count: 0
   end
 
+  def test_完了フィルタは更新日時の降順で表示される
+    todos = Todo.where(user_id: user.id).not_deleted.limit(2).to_a
+    older, newer = todos
+    older.update!(done: true, title: 'あ古い', updated_at: 2.days.ago)
+    newer.update!(done: true, title: 'ん新しい', updated_at: 1.day.ago)
+
+    sign_in user
+    get todos_path, params: { filter: 'done' }
+
+    assert_response :success
+    ids = css_select('input[type=checkbox][id^=todo_done_]').map { |e| e['id'] }
+    assert_operator ids.index("todo_done_#{newer.id}"), :<, ids.index("todo_done_#{older.id}")
+  end
+
   def test_すべてフィルタで完了タスクも未完了タスクも表示される
     todo_done = Todo.where(user_id: user.id).first
     todo_done.update!(done: true)
