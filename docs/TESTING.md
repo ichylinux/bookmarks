@@ -3,17 +3,16 @@
 
 ## Test framework and setup
 
-The project runs three test suites — the **tri-suite gate**:
+The project's test gate is Minitest plus Cucumber:
 
 ```bash
-yarn run lint && bin/rails test && bundle exec rake dad:test
+bin/rails test && bundle exec rake dad:test
 ```
 
-Jenkins runs the full Minitest and Cucumber suites; ESLint is local-only (Jenkins does not run lint). Locally, run lint in full and scope Minitest/Cucumber to the files you changed. Full `bin/rails test` and `bundle exec rake dad:test` are slow; Jenkins is the safety net for the rest of the suite.
+Jenkins runs the full Minitest and Cucumber suites. Locally, scope Minitest/Cucumber to the files you changed. Full `bin/rails test` and `bundle exec rake dad:test` are slow; Jenkins is the safety net for the rest of the suite.
 
 | Suite | Framework | Command |
 |-------|-----------|---------|
-| Lint | ESLint ^9 (via `yarn`) | `yarn run lint` |
 | Minitest | Minitest ~> 5.0 (5.27.0) + minitest-reporters 1.8.0 | `bin/rails test` |
 | Cucumber | Cucumber 10.2.0 + Capybara 3.40.0 + Selenium WebDriver 4.52.0 | `bundle exec rake dad:test` |
 
@@ -32,17 +31,6 @@ bin/rails db:test:prepare
 In Jenkins, `RAILS_ENV=test` is set for the whole job, so `bundle exec rails db:reset` rebuilds the test database there. Locally, `bin/rails db:reset` without `RAILS_ENV=test` resets development, not test.
 
 ## Running tests
-
-### Lint (ESLint)
-
-Lints JavaScript files under `app/assets/javascripts/`. Run this in full — it is fast, and Jenkins does not run it.
-
-```bash
-yarn run lint          # Check for violations
-yarn run lint:fix      # Auto-fix violations
-```
-
-ESLint is configured in `eslint.config.mjs` (flat config) using `@eslint/js` recommended rules and `@babel/eslint-parser`, with browser globals plus `$`, `jQuery`, `ActionCable`, `App`, and `MOBILE_MQ`.
 
 ### Minitest
 
@@ -203,7 +191,6 @@ Two Jenkins pipelines run the test suites. There are no GitHub Actions workflows
 - Steps: `rake dad:db:create` → `rails db:reset` → `rails test`
 - JUnit results from the `test/reports/` directory (written when `FORMAT=junit`) via `publishUnitResult()`
 - Coverage HTML from `coverage/` published as "Coverage"
-- Does not run ESLint
 - On success, automatically triggers the `bookmarks-features` pipeline (`build job: "${APP_NAME}-features"`, `APP_NAME=bookmarks`) without waiting (`wait: false`)
 
 **`Jenkinsfile.features` — E2E pipeline:**

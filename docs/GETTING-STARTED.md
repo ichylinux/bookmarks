@@ -9,7 +9,6 @@ Before running the app, ensure these tools are installed at the versions below.
 |------|---------|--------|
 | Ruby | 3.4.10 | `.ruby-version` — use rbenv or asdf (`Gemfile` requires `~> 3.4.0`) |
 | Node.js | 22.23.1 | `.node-version` — use nvm or asdf |
-| Yarn | Yarn Classic 1.x (lockfile v1; not pinned in `package.json`; 1.22.22 confirmed working) | installed via `npm install -g yarn` |
 | MySQL | not pinned in the repo <!-- VERIFY: confirm minimum supported server version --> | running locally, default port 3306 |
 
 MySQL must be running and reachable at `127.0.0.1:3306` (or override via environment variables — see [Configuration](CONFIGURATION.md)).
@@ -31,13 +30,7 @@ For Cucumber E2E tests locally (not in Jenkins), `bundle exec rake dad:setup:tes
    bundle install
    ```
 
-3. Install JavaScript dependencies:
-
-   ```bash
-   yarn install
-   ```
-
-4. Configure the MySQL connection (defaults match a local MySQL with the `bookmarks` user):
+3. Configure the MySQL connection (defaults match a local MySQL with the `bookmarks` user):
 
    ```bash
    export MYSQL_HOST=127.0.0.1
@@ -57,7 +50,7 @@ For Cucumber E2E tests locally (not in Jenkins), `bundle exec rake dad:setup:tes
    FLUSH PRIVILEGES;
    ```
 
-5. Bootstrap the app and databases using the `daddy` gem rake tasks:
+4. Bootstrap the app and databases using the `daddy` gem rake tasks:
 
    ```bash
    bundle exec rake dad:setup

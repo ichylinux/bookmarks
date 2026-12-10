@@ -10,7 +10,7 @@ See [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) for prerequisites and fir
 ## Coding standards
 
 - **Ruby:** Follow Rails conventions with two-space indentation. There is no RuboCop config.
-- **JavaScript:** ESLint 9 (`eslint.config.mjs`). Run `yarn run lint` to check, `yarn run lint:fix` to auto-fix. Jenkins does not run ESLint — lint must pass locally before you open a PR.
+- **JavaScript:** No linter is configured. Follow the style of the surrounding code.
 - **SCSS:** Shared stylesheets must not contain theme-specific selectors (`.modern`, `.classic`, `.simple`); theme overrides belong in `app/assets/stylesheets/themes/`. Do not gate styles on hover/pointer media features — use viewport width instead. Contract tests in `test/assets/` enforce these rules.
 - **Locales:** All user-facing strings must be added to both `config/locales/ja.yml` and `config/locales/en.yml`. The `test/i18n/locales_parity_test.rb` test must pass.
 - **ActiveRecord:** Do not add `dependent: :destroy` or `dependent: :delete_all` to ActiveRecord associations. This is enforced by `test/models/active_record_dependent_contract_test.rb`.
@@ -21,15 +21,14 @@ Further style rules (Japanese test method names, IIFE modules, Cucumber conventi
 
 - Fork the repository and create a branch from `master` (the default branch). There is no required branch-name prefix; descriptive names such as `feat/my-feature` or `fix/issue-description` are encouraged.
 - Keep changes focused — one feature or fix per PR.
-- Add or update tests wherever behavior changes. Before opening a PR, all three suites must pass for the tests related to your change:
+- Add or update tests wherever behavior changes. Before opening a PR, both suites must pass for the tests related to your change:
 
   ```bash
-  yarn run lint                                              # always run in full (fast; Jenkins does not run lint)
   bin/rails test test/models/user_test.rb                    # scoped Minitest example
   bundle exec rake dad:test features/02.タスク.feature        # scoped Cucumber example
   ```
 
-  Run `yarn run lint` in full. Scope Minitest and Cucumber to the files and features affected by your change — full-suite runs are slow, and Jenkins (`Jenkinsfile` + `Jenkinsfile.features`) runs the complete Minitest and Cucumber suites as the safety net. State which tests you ran and why in the PR description.
+  Scope Minitest and Cucumber to the files and features affected by your change — full-suite runs are slow, and Jenkins (`Jenkinsfile` + `Jenkinsfile.features`) runs the complete Minitest and Cucumber suites as the safety net. State which tests you ran and why in the PR description.
 
   The Cucumber suite runs via `bundle exec rake dad:test`, which spawns a Rails server and headless Chrome automatically. Do not invoke `bundle exec cucumber` directly. Scoped commands and helpers are in [docs/TESTING.md](docs/TESTING.md).
 

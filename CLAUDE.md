@@ -2,11 +2,10 @@
 
 ## Test commands
 
-Four suites must be considered:
+Three suites must be considered:
 
 | Suite | Command | Purpose |
 |-------|---------|---------|
-| Lint | `yarn run lint` | ESLint |
 | Minitest | `bin/rails test` | Unit + integration |
 | Cucumber | `bundle exec rake dad:test` | E2E (custom rake task — spawns Rails server + headless Chrome automatically; do **not** use `bundle exec cucumber` directly) |
 | JS | `bin/test-js` | JS unit (`node:test`, Node 22+). No npm dependencies |
@@ -34,8 +33,6 @@ Full suites take a long time, and failures unrelated to the change bury the feed
 To check step-definition resolution quickly without running a browser, add `DRY_RUN=1`:
 `DRY_RUN=1 bundle exec rake dad:test features/02.タスク.feature`
 
-`yarn run lint` is fast — keep running it in full.
-
 `bin/test-js` is fast. With no arguments it runs every `test/javascript/**/*_test.mjs`; pass a file path to scope it.
 
 ### Choosing the related tests
@@ -52,9 +49,8 @@ When the right scope is unclear, do not widen the run to be safe — **state whi
 
 Gate for marking a phase complete (before recording it in `.planning/STATE.md` / `.planning/ROADMAP.md`):
 
-1. `yarn run lint` — green (full run; Jenkins does not run lint)
-2. `bin/rails test <related tests>` — green
-3. `bundle exec rake dad:test <related features>` — **green (0 failed scenarios)**
+1. `bin/rails test <related tests>` — green
+2. `bundle exec rake dad:test <related features>` — **green (0 failed scenarios)**
 
 **Green related tests are enough to call the task complete.** Do not hold work open waiting on a full-suite run — Jenkins is the safety net for regressions outside the scoped set.
 

@@ -37,7 +37,6 @@ A personal dashboard for bookmarks, feeds, to-dos, notes, calendar, and social t
 - Ruby 3.4.10 (pinned via `.ruby-version`)
 - Node.js 22.23.1 (pinned via `.node-version`)
 - MySQL
-- Yarn
 
 ## Installation
 
@@ -45,7 +44,6 @@ A personal dashboard for bookmarks, feeds, to-dos, notes, calendar, and social t
 git clone https://github.com/ichylinux/bookmarks.git
 cd bookmarks
 bundle install
-yarn install
 ```
 
 Set up databases:
@@ -104,10 +102,9 @@ After signing in, the dashboard at `/` shows gadget columns (bookmarks, todos, c
 
 ## Testing
 
-Three suites are used: ESLint, Minitest, and Cucumber. Run lint in full, but scope the Minitest and Cucumber runs to the tests related to your change. The full suites are run by Jenkins (`Jenkinsfile` runs `bundle exec rails test`; the downstream `-features` job runs `bundle exec rake dad:test` via `Jenkinsfile.features`).
+Two suites are used: Minitest and Cucumber. Scope the runs to the tests related to your change. The full suites are run by Jenkins (`Jenkinsfile` runs `bundle exec rails test`; the downstream `-features` job runs `bundle exec rake dad:test` via `Jenkinsfile.features`).
 
 ```bash
-yarn run lint                                                       # ESLint (fast; run in full)
 bin/rails test test/controllers/todos_controller_test.rb            # Minitest: one file
 bin/rails test test/models                                          # Minitest: one directory
 bundle exec rake dad:test features/02.タスク.feature                  # Cucumber E2E: one feature
@@ -115,13 +112,6 @@ bundle exec rake dad:test features/02.タスク.feature:23               # Cucum
 ```
 
 `dad:test` spawns the Rails server and headless Chrome automatically; do not use `bundle exec cucumber` directly, and always pass a feature path. More scoping options are documented in [docs/TESTING.md](docs/TESTING.md).
-
-## JavaScript and Linting
-
-```bash
-yarn run lint        # Run ESLint
-yarn run lint:fix    # Auto-fix lint errors
-```
 
 ## Database Configuration
 
@@ -146,7 +136,7 @@ The repository includes `Dockerfile.app`, `Dockerfile.base`, and `Dockerfile.tes
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Architecture overview |
 | [docs/API.md](docs/API.md) | Route reference |
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Environment variables and settings |
-| [docs/TESTING.md](docs/TESTING.md) | Testing guide (tri-suite) |
+| [docs/TESTING.md](docs/TESTING.md) | Testing guide |
 | [SECURITY.md](SECURITY.md) | Security policy and reporting |
 
 ## Contributing

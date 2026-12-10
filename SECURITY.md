@@ -127,7 +127,7 @@ deployment prerequisites.
 ## Security-relevant contributions
 
 Fixes for security bugs follow the normal [contribution
-process](CONTRIBUTING.md), including the three-suite gate
-(`yarn run lint && bin/rails test && bundle exec rake dad:test`) — but if the
+process](CONTRIBUTING.md), including the test gate
+(`bin/rails test && bundle exec rake dad:test`) — but if the
 fix would disclose an unreported vulnerability, contact the maintainer privately
 first rather than opening a public pull request.

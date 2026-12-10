@@ -12,7 +12,6 @@ After completing the steps in [Getting Started](GETTING-STARTED.md), the followi
 
 # Install all dependencies
 bundle install
-yarn install
 
 # Prepare both development and test databases
 bin/rails db:reset
@@ -56,18 +55,10 @@ bin/rails db:test:prepare
 | `bin/rails assets:precompile` | Compile Sprockets assets |
 | `bin/rails assets:clobber` | Remove compiled assets (run after `assets:precompile` in development) |
 
-### JavaScript
-
-| Command | Description |
-|---------|-------------|
-| `yarn run lint` | ESLint — lint `app/assets/javascripts/**/*.js` |
-| `yarn run lint:fix` | ESLint — auto-fix lint violations |
-
 ### Testing
 
 | Command | Description |
 |---------|-------------|
-| `yarn run lint` | ESLint (run in full — fast; Jenkins does not run lint) |
 | `bin/rails test` | Full Minitest suite (slow; normally left to Jenkins — scope runs instead) |
 | `bin/rails test test/models/user_test.rb` | Run a single Minitest file |
 | `bin/rails test test/controllers/todos_controller_test.rb:42` | Run a single test by line number |
@@ -76,7 +67,7 @@ bin/rails db:test:prepare
 | `bundle exec rake dad:test features/02.タスク.feature` | Run a single Cucumber feature (`dad:test` forwards paths, including `:line`) |
 | `DRY_RUN=1 bundle exec rake dad:test features/02.タスク.feature` | Resolve step definitions without launching a browser |
 
-**Local workflow:** run `yarn run lint` in full and scope Minitest/Cucumber to the files you changed. Full `bin/rails test` and `bundle exec rake dad:test` are slow; Jenkins is the safety net for the rest of the suite. See [Testing](TESTING.md) for scoping guidance and choosing related tests.
+**Local workflow:** scope Minitest/Cucumber to the files you changed. Full `bin/rails test` and `bundle exec rake dad:test` are slow; Jenkins is the safety net for the rest of the suite. See [Testing](TESTING.md) for scoping guidance and choosing related tests.
 
 ## Code style
 
@@ -89,23 +80,16 @@ bin/rails db:test:prepare
 
 ### JavaScript
 
-Linter: **ESLint 9.x** — config file `eslint.config.mjs` (parser `@babel/eslint-parser` with `babel.config.js`). Only `app/assets/javascripts/**/*.js` is linted. No JavaScript formatter (Prettier or similar) is configured; follow the style of the surrounding code (semicolons, single quotes).
+No JavaScript linter or formatter (ESLint, Prettier or similar) is configured; follow the style of the surrounding code (semicolons, single quotes).
 
 Rules:
-- Prefer `const` and `let`. `eslint.config.mjs` extends `eslint:recommended` and does not enable `no-var`; a few existing files still use `var`.
+- Prefer `const` and `let`; a few existing files still use `var`.
 - No ES module `import` — the Sprockets asset pipeline uses `//= require` directives in `application.js`.
 - Reusable modules use the IIFE pattern (`window.moduleName`); page-specific event binding uses jQuery document-ready (`$(function() { ... })`).
-- Allowed globals (from `eslint.config.mjs`): `$`, `jQuery`, `ActionCable`, `App`, `MOBILE_MQ`.
+- Globals in use: `$`, `jQuery`, `ActionCable`, `App`, `MOBILE_MQ`.
 - AJAX POST handlers (for example `visited_links.js`) use `$.ajax` with Rails CSRF; `jquery` must load before `rails-ujs` in `application.js`. Forms inside gadget settings dialogs submit via rails-ujs (`ajax:success` / `ajax:error`).
 - Wrap every `localStorage` access in `try`/`catch` (see `visited_links.js`, `portal_mobile_tabs.js`).
 - Inline `<script>` without `async`/`defer` blocks HTML parsing until it runs. Put these at the **end of the rendered body content** when execution can wait (e.g. preference save side effects). Keep them in `<head>` or at the start of `<body>` only when order matters first paint or redirect (`applyStoredAuthTheme`, guest sign-in redirect, portal column prehydration).
-
-Run linting before every commit:
-
-```bash
-yarn run lint        # check
-yarn run lint:fix    # auto-fix
-```
 
 ### SCSS
 
@@ -130,7 +114,7 @@ yarn run lint:fix    # auto-fix
 | `app/services/` | Faraday clients (`MastodonClient`, `XClient`) and Mastodon input normalizers |
 | `app/helpers/` | View helpers (`ApplicationHelper`, calendar/welcome helpers) |
 | `app/views/` | ERB templates and partials |
-| `app/assets/javascripts/` | jQuery modules (linted by ESLint); `visited_links.js` handles visit recording, likes and the offline queue; `gadget_header_settings.js` handles gadget settings dialogs |
+| `app/assets/javascripts/` | jQuery modules; `visited_links.js` handles visit recording, likes and the offline queue; `gadget_header_settings.js` handles gadget settings dialogs |
 | `app/assets/stylesheets/` | SCSS; theme overrides in `themes/` subdirectory |
 | `config/locales/` | `ja.yml` and `en.yml` — must be kept in parity |
 | `lib/omniauth/` | Custom Mastodon OmniAuth strategy |
@@ -147,17 +131,16 @@ No formal branch naming convention is documented. Contributions branch from `mas
 See [CONTRIBUTING.md](../CONTRIBUTING.md) for the full checklist. There is no GitHub pull-request template. Summary:
 
 - Branch from `master` and make focused changes with tests where behavior changes.
-- During local development, run `yarn run lint` in full and scope Minitest/Cucumber to related files (see [Testing](TESTING.md)).
-- Before opening a PR, run all three checks for the tests related to your change:
+- During local development, scope Minitest/Cucumber to related files (see [Testing](TESTING.md)).
+- Before opening a PR, run both suites for the tests related to your change:
 
   ```bash
-  yarn run lint                                              # always in full
   bin/rails test test/models/user_test.rb                    # scoped Minitest example
   bundle exec rake dad:test features/02.タスク.feature        # scoped Cucumber example
   ```
 
 - Do not use `bundle exec cucumber` directly — always use `bundle exec rake dad:test`.
-- The related lint, Minitest, and Cucumber runs must exit 0 before a PR is considered ready; state which tests you ran and why in the PR description. Jenkins (`Jenkinsfile`) runs the full Minitest suite in the `unit` stage and triggers the downstream `${APP_NAME}-features` job for the full Cucumber suite; it does not run `yarn run lint`, so lint must be checked locally.
+- The related Minitest and Cucumber runs must exit 0 before a PR is considered ready; state which tests you ran and why in the PR description. Jenkins (`Jenkinsfile`) runs the full Minitest suite in the `unit` stage and triggers the downstream `${APP_NAME}-features` job for the full Cucumber suite.
 - Describe what changed and why in the PR body.
 
 ## Key project constraints
