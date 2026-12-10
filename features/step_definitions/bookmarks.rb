@@ -41,8 +41,14 @@ end
 
 もし /^ブックマークを追加ボタンをクリックしてブックマークを保存すると、トップページに表示されるようになります。$/ do
   click_on 'ブックマークを追加'
+  # 保存(POST→リダイレクト)の完了を待ってから遷移する。待たないと visit が
+  # 送信中のフォームをキャンセルし、ブックマークが保存されないことがある。
+  assert has_current_path?(bookmarks_path, ignore_query: true, wait: 10),
+         'ブックマークの保存後に一覧画面へ遷移していません'
+  assert has_link?(@bookmark_title, wait: 5), '保存したブックマークが一覧に表示されていません'
   visit '/'
-  assert has_selector?('.root-bookmarks', text: @bookmark_title)
+  assert has_selector?('.root-bookmarks', text: @bookmark_title, wait: 10),
+         'トップページのブックマークガジェットに保存したブックマークが表示されていません'
   capture
 end
 
