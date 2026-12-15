@@ -1,0 +1,57 @@
+def navigate_to_bookmarklet_gadget_column!
+  return if has_selector?('#bookmarklet_gadget', visible: true, wait: 1)
+
+  all('button.portal-column-tab').each do |tab|
+    tab.click
+    return if has_selector?('#bookmarklet_gadget', visible: true, wait: 1)
+  end
+end
+
+def click_bookmarklet_gadget_new_link
+  el = find('#bookmarklet_gadget .bookmarklet-gadget-new-link', visible: :all)
+  page.execute_script('arguments[0].click()', el)
+end
+
+もし /^設定画面で ブックマークレットを表示する にチェックを入れます。$/ do
+  sign_in user
+  visit '/preferences#gadgets'
+  check 'ブックマークレットを表示する'
+  capture
+  click_on '保存'
+  assert has_text?('設定を保存しました。')
+end
+
+もし /^ブックマークレットガジェットが表示されたルートページを開きます。$/ do
+  sign_in user unless @bookmarklet_signed_in
+  @bookmarklet_signed_in = true
+  visit root_path
+  navigate_to_bookmarklet_gadget_column!
+  assert has_selector?('#bookmarklet_gadget', visible: true)
+  capture
+end
+
+もし /^ブックマークレット追加リンクをクリックしてダイアログを開きます。$/ do
+  click_bookmarklet_gadget_new_link
+  assert has_selector?('dialog#bookmarklet-new-dialog[open]', visible: :all, wait: 5)
+  capture
+end
+
+もし /^ブックマークレットダイアログに URL とタイトルを入力します。$/ do
+  @bookmarklet_url = 'https://example.com/bookmarklet-e2e'
+  @bookmarklet_title = 'ブックマークレット E2E テスト'
+  within 'dialog#bookmarklet-new-dialog' do
+    fill_in 'bookmarklet[url]', with: @bookmarklet_url
+    fill_in 'bookmarklet[title]', with: @bookmarklet_title
+  end
+  capture
+end
+
+もし /^ダイアログの登録ボタンをクリックすると、ブックマークレットガジェットに表示されるようになります。$/ do
+  within 'dialog#bookmarklet-new-dialog' do
+    click_on '登録'
+  end
+  assert wait_until { has_selector?('#bookmarklet_gadget a', text: @bookmarklet_title, wait: 1) },
+         'ブックマークレットガジェットに新しい項目が表示されていません'
+  assert has_no_selector?('dialog#bookmarklet-new-dialog[open]', visible: :all)
+  capture
+end

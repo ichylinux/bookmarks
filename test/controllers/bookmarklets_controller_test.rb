@@ -75,4 +75,24 @@ class BookmarkletsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'input[name=?][value=?]', 'bookmarklet[url]', 'https://example.com/from-browser'
     assert_select 'input[name=?][value=?]', 'bookmarklet[title]', 'From Browser'
   end
+
+  def test_create_xhr_rejects_title_over_255_characters
+    post bookmarklets_path, params: {
+      return_to: 'dashboard',
+      bookmarklet: { url: 'https://example.com/long', title: 'あ' * 300 }
+    }, xhr: true
+
+    assert_response :unprocessable_entity
+    assert_nil Bookmarklet.find_by(user_id: @user.id, url: 'https://example.com/long')
+  end
+
+  def test_create_xhr_rejects_javascript_url
+    post bookmarklets_path, params: {
+      return_to: 'dashboard',
+      bookmarklet: { url: 'javascript:alert(1)', title: 'Bad' }
+    }, xhr: true
+
+    assert_response :unprocessable_entity
+    assert_nil Bookmarklet.find_by(user_id: @user.id, url: 'javascript:alert(1)')
+  end
 end
