@@ -329,6 +329,27 @@ class PreferencesControllerTest < ActionDispatch::IntegrationTest
     assert_select 'input[type=checkbox][name=?]', 'user[preference_attributes][use_feed_article_histories]'
   end
 
+  def test_use_bookmarkletをオンに保存する
+    assert user.preference.persisted?
+    user.preference.update!(use_bookmarklet: false)
+    preference_param = preference_params(use_bookmarklet: true).merge(id: user.preference.id)
+    sign_in user
+    patch preference_path(user), params: {
+      user: { preference_attributes: preference_param }
+    }
+    assert_response :redirect
+    assert user.preference.reload.use_bookmarklet?
+  end
+
+  def test_設定画面にuse_bookmarkletチェックボックスを表示する
+    user.preference.update!(locale: 'ja')
+    sign_in user
+    get preferences_path
+    assert_response :success
+    assert_select 'label[for=?]', 'user_preference_attributes_use_bookmarklet', text: 'ブックマークレットを表示する'
+    assert_select 'input[type=checkbox][name=?]', 'user[preference_attributes][use_bookmarklet]'
+  end
+
   def test_モダンテーマで設定フォームが描画される
     user.preference.update!(theme: 'modern')
     sign_in user

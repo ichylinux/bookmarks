@@ -52,6 +52,11 @@ class VisitedLinksJsContractTest < ActiveSupport::TestCase
     assert_includes @source, "indexOf('mastodon_account_') === 0"
   end
 
+  test 'bookmarklet branch posts url title source bookmarklet and gadget_id' do
+    assert_includes @source, "source: 'bookmarklet'"
+    assert_includes @source, "gadgetId === 'bookmarklet_gadget'"
+  end
+
   test 'feed detection uses feed_ id prefix' do
     assert_includes @source, "indexOf('feed_') === 0"
     assert_includes @source, "closest('.gadget')"

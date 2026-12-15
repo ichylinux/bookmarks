@@ -225,6 +225,40 @@ class VisitedLinkTest < ActiveSupport::TestCase
     assert_equal 3, titles.length
   end
 
+  def test_bookmarklet_record_persists_source_and_gadget_id_when_enabled
+    @user.preference.update!(use_bookmarklet: true)
+    VisitedLink.record!(@user, 'https://example.com/manual', title: 'Manual', source: 'bookmarklet',
+                        gadget_id: VisitedLink::BOOKMARKLET_GADGET_ID)
+
+    link = VisitedLink.find_by!(user_id: @user.id, url: 'https://example.com/manual')
+    assert_equal 'bookmarklet', link.source
+    assert_equal VisitedLink::BOOKMARKLET_GADGET_ID, link.gadget_id
+  end
+
+  def test_bookmarklet_record_rejects_gadget_id_when_preference_off
+    @user.preference.update!(use_bookmarklet: false)
+    VisitedLink.record!(@user, 'https://example.com/manual', title: 'Manual', source: 'bookmarklet',
+                        gadget_id: VisitedLink::BOOKMARKLET_GADGET_ID)
+
+    link = VisitedLink.find_by!(user_id: @user.id, url: 'https://example.com/manual')
+    assert_equal 'bookmarklet', link.source
+    assert_nil link.gadget_id
+  end
+
+  def test_feed_history_for_includes_bookmarklet_rows
+    VisitedLink.record!(@user, 'https://example.com/manual', title: 'Manual', source: 'bookmarklet')
+
+    titles = VisitedLink.feed_history_for(@user).map(&:title)
+    assert_includes titles, 'Manual'
+  end
+
+  def test_gadget_titles_for_includes_bookmarklet_gadget
+    @user.preference.update!(use_bookmarklet: true)
+    titles = VisitedLink.gadget_titles_for(@user, [VisitedLink::BOOKMARKLET_GADGET_ID])
+    assert_equal I18n.t('gadgets.bookmarklet.title'), titles[VisitedLink::BOOKMARKLET_GADGET_ID]
+  end
+
+
   # backfill_history_sources!
 
   def test_backfill_sets_x_source_from_canonical_status_url

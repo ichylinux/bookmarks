@@ -10,7 +10,16 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_110634) do
+  create_table "bookmarklets", charset: "utf8mb4", collation: "utf8mb4_general_ci", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "title", null: false
+    t.string "url", limit: 2083, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "url"], name: "index_bookmarklets_on_user_id_and_url", unique: true, length: { url: 766 }
+  end
+
   create_table "bookmarks", charset: "utf8mb4", collation: "utf8mb4_general_ci", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "title", null: false
@@ -103,6 +112,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_120000) do
     t.json "portal_column_widths"
     t.boolean "use_bookmark", default: false, null: false
     t.boolean "use_feed_article_histories", default: false, null: false
+    t.boolean "use_bookmarklet", default: false, null: false
     t.index ["user_id"], name: "fk_rails_87f1c9c7bd"
   end
 
@@ -193,6 +203,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_120000) do
     t.index ["user_id", "called_at"], name: "index_x_api_calls_on_user_id_and_called_at"
   end
 
+  add_foreign_key "bookmarklets", "users", on_delete: :cascade
   add_foreign_key "bookmarks", "users", on_delete: :cascade
   add_foreign_key "feeds", "users", on_delete: :cascade
   add_foreign_key "mastodon_accounts", "users", on_delete: :cascade

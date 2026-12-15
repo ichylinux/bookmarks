@@ -31,6 +31,14 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :bookmarklets, only: %i[new create] do
+    collection do
+      get 'fetch_title'
+      get 'gadget'
+    end
+  end
+
+
   resources :calendars, only: [] do
     collection do
       get :get_gadget

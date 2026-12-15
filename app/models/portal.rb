@@ -71,6 +71,11 @@ class Portal < ApplicationRecord
       ret[cal.gadget_id] = cal
     end
 
+    if user.preference.use_bookmarklet?
+      bookmarklet = BookmarkletGadget.new(user)
+      ret[bookmarklet.gadget_id] = bookmarklet
+    end
+
     Feed.where(user_id: user.id).not_deleted.each do |f|
       ret[f.gadget_id] = f
     end

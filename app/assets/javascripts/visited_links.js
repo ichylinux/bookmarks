@@ -87,6 +87,9 @@
     if (gadgetId.indexOf('mastodon_account_') === 0) {
       return { url: url, title: title, source: 'mastodon', gadget_id: gadgetId };
     }
+    if (gadgetId === 'bookmarklet_gadget') {
+      return { url: url, title: title, source: 'bookmarklet', gadget_id: gadgetId };
+    }
     return { url: url };
   }
 

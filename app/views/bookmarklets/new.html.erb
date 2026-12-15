@@ -1,0 +1,18 @@
+<div class="bookmarklet-new-page">
+  <h1><%= t('bookmarklets.new.title') %></h1>
+
+  <%= form_with model: @bookmarklet, url: bookmarklets_path, local: true, class: 'bookmarklet-new-page__form' do |f| %>
+    <div class="bookmarklet-new-page__field">
+      <%= f.label :url, t('bookmarklets.form.url_placeholder') %>
+      <%= f.text_field :url, class: 'bookmarklet-new-page__input' %>
+    </div>
+    <div class="bookmarklet-new-page__field">
+      <%= f.label :title %>
+      <%= f.text_field :title, class: 'bookmarklet-new-page__input' %>
+    </div>
+    <div class="bookmarklet-new-page__actions">
+      <%= f.submit t('bookmarklets.form.submit_create') %>
+      <%= link_to t('actions.back_to_list'), root_path %>
+    </div>
+  <% end %>
+</div>

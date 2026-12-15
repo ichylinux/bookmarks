@@ -36,6 +36,10 @@ ja:
         use_todo: タスクを表示する
         use_calendar: カレンダーを表示する
         use_feed_article_histories: 閲覧履歴を表示する
+        use_bookmarklet: ブックマークレットを表示する
+      bookmarklet:
+        title: タイトル
+        url: URL
       todo:
         priority: 優先度
         title: タイトル
@@ -76,6 +80,8 @@ ja:
   gadgets:
     bookmark:
       title: ブックマーク
+    bookmarklet:
+      title: ブックマークレット
     todo:
       title: タスク
     calendar:
@@ -342,6 +348,13 @@ ja:
       new_link_aria_label: ブックマークを追加
       dialog_title: ブックマークを追加
       dialog_close_aria_label: 閉じる
+    bookmarklet_gadget:
+      new_link: 追加
+      new_link_aria_label: ブックマークレットを追加
+      dialog_title: ブックマークレットを追加
+      dialog_close_aria_label: 閉じる
+      bookmarklet_link: このリンクをブックマークバーへ
+      bookmarklet_hint: デスクトップではブックマークバーへドラッグして使えます（モバイルの共有は別途対応予定）
     todo_gadget:
       new_link: 追加
       new_link_aria_label: タスクを追加
@@ -633,6 +646,19 @@ ja:
         feed: フィード
         x: X
         mastodon: Mastodon
+        bookmarklet: ブックマークレット
+
+  bookmarklets:
+    created: ブックマークレットを登録しました
+    create_failed: 登録に失敗しました
+    new:
+      title: ブックマークレットを追加
+    form:
+      url_placeholder: URL
+      fetch_from_url: URLから取得
+      url_required_for_title_fetch: URLを先に入力してください。
+      title_fetch_failed: タイトルを取得できませんでした。
+      submit_create: 登録
 
   feeds:
     index:
