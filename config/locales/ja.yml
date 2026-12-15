@@ -353,8 +353,6 @@ ja:
       new_link_aria_label: ブックマークレットを追加
       dialog_title: ブックマークレットを追加
       dialog_close_aria_label: 閉じる
-      bookmarklet_link: このリンクをブックマークバーへ
-      bookmarklet_hint: デスクトップではブックマークバーへドラッグして使えます（モバイルの共有は別途対応予定）
     todo_gadget:
       new_link: 追加
       new_link_aria_label: タスクを追加
@@ -651,8 +649,6 @@ ja:
   bookmarklets:
     created: ブックマークレットを登録しました
     create_failed: 登録に失敗しました
-    new:
-      title: ブックマークレットを追加
     form:
       url_placeholder: URL
       fetch_from_url: URLから取得

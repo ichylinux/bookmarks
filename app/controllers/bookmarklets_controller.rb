@@ -1,15 +1,6 @@
 require 'uri'
 
 class BookmarkletsController < ApplicationController
-  def new
-    head :not_found and return unless current_user.preference.use_bookmarklet?
-
-    @bookmarklet = Bookmarklet.new(
-      url: params[:url].to_s,
-      title: params[:title].to_s
-    )
-  end
-
   def create
     head :not_found and return unless current_user.preference.use_bookmarklet?
 
@@ -30,11 +21,11 @@ class BookmarkletsController < ApplicationController
     end
   rescue ActiveRecord::RecordInvalid => e
     @bookmarklet = e.record || Bookmarklet.new(bookmarklet_params)
+    message = @bookmarklet.errors.full_messages.to_sentence.presence || t('bookmarklets.create_failed')
     if params[:return_to] == 'dashboard' && request.xhr?
-      render plain: @bookmarklet.errors.full_messages.to_sentence.presence || t('bookmarklets.create_failed'),
-             status: :unprocessable_entity
+      render plain: message, status: :unprocessable_entity
     else
-      render :new, status: :unprocessable_entity
+      redirect_to root_path, alert: message
     end
   end
 

@@ -12,9 +12,6 @@
     liked_urls = link_states[:liked]
   end
 %>
-<% bookmarklet_js = "javascript:void(function(){window.open(#{new_bookmarklet_url.to_json}+'?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title||''),'_blank','noopener');}())" %>
-
-
 <div id="<%= gadget.gadget_id %>" class="gadget">
   <div>
     <div class="title title--gadget-with-icon" data-gadget-icon="bookmarklet">
@@ -39,11 +36,6 @@
               liked_urls: liked_urls %>
       <% end %>
     </ol>
-
-    <p class="bookmarklet-install">
-      <a class="bookmarklet-install__link" href="<%= bookmarklet_js %>"><%= t('welcome.bookmarklet_gadget.bookmarklet_link') %></a>
-      <span class="bookmarklet-install__hint"><%= t('welcome.bookmarklet_gadget.bookmarklet_hint') %></span>
-    </p>
   </div>
 </div>
 

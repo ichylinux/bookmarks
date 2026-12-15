@@ -69,13 +69,6 @@ class BookmarkletsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  def test_new_prefill_from_query
-    get new_bookmarklet_path, params: { url: 'https://example.com/from-browser', title: 'From Browser' }
-    assert_response :success
-    assert_select 'input[name=?][value=?]', 'bookmarklet[url]', 'https://example.com/from-browser'
-    assert_select 'input[name=?][value=?]', 'bookmarklet[title]', 'From Browser'
-  end
-
   def test_create_xhr_rejects_title_over_255_characters
     post bookmarklets_path, params: {
       return_to: 'dashboard',

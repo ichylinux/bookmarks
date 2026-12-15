@@ -353,8 +353,6 @@ en:
       new_link_aria_label: Add bookmarklet
       dialog_title: Add Bookmarklet
       dialog_close_aria_label: Close
-      bookmarklet_link: Drag this link to your bookmarks bar
-      bookmarklet_hint: Works from the desktop bookmarks bar (mobile share target is planned separately)
     todo_gadget:
       new_link: new
       new_link_aria_label: Add task
@@ -651,8 +649,6 @@ en:
   bookmarklets:
     created: Bookmarklet saved
     create_failed: Could not save bookmarklet
-    new:
-      title: Add Bookmarklet
     form:
       url_placeholder: URL
       fetch_from_url: Fetch From URL

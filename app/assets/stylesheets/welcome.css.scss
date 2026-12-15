@@ -437,18 +437,6 @@ $bookmark-folder-child-indent: calc(#{$bookmark-folder-toggle-width} + #{$bookma
   }
 }
 
-.bookmarklet-install {
-  margin: 0.75em 0 0;
-  font-size: 0.85em;
-  line-height: 1.4;
-}
-
-.bookmarklet-install__hint {
-  display: block;
-  margin-top: 0.25em;
-  opacity: 0.75;
-}
-
 .bookmarklet-list {
   margin: 0;
   padding-left: 1.25em;
