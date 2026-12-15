@@ -2,13 +2,15 @@ class VisitedLink < ApplicationRecord
   belongs_to :user
   validates :url, presence: true
 
-  HISTORY_SOURCES = %w[feed x mastodon].freeze
+  HISTORY_SOURCES = %w[feed x mastodon bookmarklet].freeze
+  BOOKMARKLET_GADGET_ID = 'bookmarklet_gadget'
   X_STATUS_URL = %r{\Ahttps://x\.com/i/status/\d+\z}
   MASTODON_STATUS_URL = %r{\Ahttps://[^/]+/@[^/]+/\d+\z}
   GADGET_ID_PATTERNS = {
     'feed' => /\Afeed_(\d+)\z/,
     'x' => /\Ax_account_(\d+)\z/,
-    'mastodon' => /\Amastodon_account_(\d+)\z/
+    'mastodon' => /\Amastodon_account_(\d+)\z/,
+    'bookmarklet' => /\Abookmarklet_gadget\z/
   }.freeze
 
   scope :feed_history_for, ->(user) { where(user_id: user.id, source: HISTORY_SOURCES).order(visited_at: :desc) }
@@ -93,6 +95,9 @@ class VisitedLink < ApplicationRecord
     Feed.where(user_id: user.id, id: feed_ids).find_each { |f| titles[f.gadget_id] = f.title }
     XAccount.where(user_id: user.id, id: x_ids).find_each { |x| titles[x.gadget_id] = x.title }
     MastodonAccount.where(user_id: user.id, id: mastodon_ids).find_each { |m| titles[m.gadget_id] = m.title }
+    if ids.include?(BOOKMARKLET_GADGET_ID) && user.preference.use_bookmarklet?
+      titles[BOOKMARKLET_GADGET_ID] = I18n.t('gadgets.bookmarklet.title')
+    end
 
     titles
   end
@@ -129,6 +134,12 @@ class VisitedLink < ApplicationRecord
     raw = gadget_id.to_s.strip
     return nil if raw.blank?
 
+    if source == 'bookmarklet'
+      return BOOKMARKLET_GADGET_ID if raw == BOOKMARKLET_GADGET_ID && user.preference.use_bookmarklet?
+
+      return nil
+    end
+
     pattern = GADGET_ID_PATTERNS[source]
     return nil unless pattern
 
@@ -149,3 +160,4 @@ class VisitedLink < ApplicationRecord
   end
   private_class_method :inferred_history_source, :resolve_gadget_id
 end
+

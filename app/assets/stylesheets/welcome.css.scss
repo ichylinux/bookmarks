@@ -328,6 +328,7 @@ $bookmark-folder-child-indent: calc(#{$bookmark-folder-toggle-width} + #{$bookma
 
 // Shared visual style for all gadget header action links
 .bookmark-gadget-new-link,
+.bookmarklet-gadget-new-link,
 .todo-gadget-new-link,
 .todo-gadget-complete-link,
 .feed-gadget-settings-link,
@@ -346,6 +347,7 @@ $bookmark-folder-child-indent: calc(#{$bookmark-folder-toggle-width} + #{$bookma
 
 // New-link only: hover-opacity and auto-margin (pushes to far right)
 .bookmark-gadget-new-link,
+.bookmarklet-gadget-new-link,
 .todo-gadget-new-link,
 .feed-gadget-settings-link,
 .x-gadget-settings-link,
@@ -389,13 +391,15 @@ $bookmark-folder-child-indent: calc(#{$bookmark-folder-toggle-width} + #{$bookma
   // (the bookmark gadget root has no `.todo`-style modifier class to hang a
   // compound selector off of). Specificity (0,4,0) — same as the todo hide rule
   // above — overrides the :hover rule (0,3,1) below.
-  .gadget .title--gadget-with-icon[data-gadget-icon="bookmark"] .bookmark-gadget-new-link {
+  .gadget .title--gadget-with-icon[data-gadget-icon="bookmark"] .bookmark-gadget-new-link,
+  .gadget .title--gadget-with-icon[data-gadget-icon="bookmarklet"] .bookmarklet-gadget-new-link {
     opacity: 0;
     pointer-events: none;
   }
 
   // Specificity (0,5,0) — same as the todo reveal rule above.
-  .gadget .title--gadget-with-icon[data-gadget-icon="bookmark"].title--gadget-actions-visible .bookmark-gadget-new-link {
+  .gadget .title--gadget-with-icon[data-gadget-icon="bookmark"].title--gadget-actions-visible .bookmark-gadget-new-link,
+  .gadget .title--gadget-with-icon[data-gadget-icon="bookmarklet"].title--gadget-actions-visible .bookmarklet-gadget-new-link {
     opacity: 1;
     pointer-events: auto;
   }
@@ -423,6 +427,7 @@ $bookmark-folder-child-indent: calc(#{$bookmark-folder-toggle-width} + #{$bookma
 // hide rules inside the mobile block above, which this rule cannot override.
 @media (min-width: $portal-mobile-breakpoint) {
   div.title:hover .bookmark-gadget-new-link,
+  div.title:hover .bookmarklet-gadget-new-link,
   div.title:hover .todo-gadget-new-link,
   div.title:hover .feed-gadget-settings-link,
   div.title:hover .x-gadget-settings-link,
@@ -430,6 +435,23 @@ $bookmark-folder-child-indent: calc(#{$bookmark-folder-toggle-width} + #{$bookma
     opacity: 1;
     pointer-events: auto;
   }
+}
+
+.bookmarklet-install {
+  margin: 0.75em 0 0;
+  font-size: 0.85em;
+  line-height: 1.4;
+}
+
+.bookmarklet-install__hint {
+  display: block;
+  margin-top: 0.25em;
+  opacity: 0.75;
+}
+
+.bookmarklet-list {
+  margin: 0;
+  padding-left: 1.25em;
 }
 
 // Complete group: hidden until JS shows it (JS toggles to inline-flex when count > 0)

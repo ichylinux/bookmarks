@@ -37,6 +37,7 @@ class User < ApplicationRecord
   accepts_nested_attributes_for :preference
 
   has_many :bookmarks
+  has_many :bookmarklets
   has_many :feeds
   has_many :mastodon_accounts
   has_many :notes
@@ -172,6 +173,7 @@ class User < ApplicationRecord
     user_id = id
     transaction do
       Bookmark.where(user_id: user_id).delete_all
+      Bookmarklet.where(user_id: user_id).delete_all
       Feed.where(user_id: user_id).delete_all
       MastodonAccount.where(user_id: user_id).delete_all
       Note.where(user_id: user_id).delete_all

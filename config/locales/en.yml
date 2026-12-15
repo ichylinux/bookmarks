@@ -36,6 +36,10 @@ en:
         use_todo: Show tasks
         use_calendar: Show calendar
         use_feed_article_histories: Show reading history
+        use_bookmarklet: Show bookmarklet
+      bookmarklet:
+        title: Title
+        url: URL
       todo:
         priority: Priority
         title: Title
@@ -76,6 +80,8 @@ en:
   gadgets:
     bookmark:
       title: Bookmarks
+    bookmarklet:
+      title: Bookmarklet
     todo:
       title: Tasks
     calendar:
@@ -342,6 +348,13 @@ en:
       new_link_aria_label: Add bookmark
       dialog_title: Add Bookmark
       dialog_close_aria_label: Close
+    bookmarklet_gadget:
+      new_link: new
+      new_link_aria_label: Add bookmarklet
+      dialog_title: Add Bookmarklet
+      dialog_close_aria_label: Close
+      bookmarklet_link: Drag this link to your bookmarks bar
+      bookmarklet_hint: Works from the desktop bookmarks bar (mobile share target is planned separately)
     todo_gadget:
       new_link: new
       new_link_aria_label: Add task
@@ -633,6 +646,19 @@ en:
         feed: Feed
         x: X
         mastodon: Mastodon
+        bookmarklet: Bookmarklet
+
+  bookmarklets:
+    created: Bookmarklet saved
+    create_failed: Could not save bookmarklet
+    new:
+      title: Add Bookmarklet
+    form:
+      url_placeholder: URL
+      fetch_from_url: Fetch From URL
+      url_required_for_title_fetch: Enter a URL first.
+      title_fetch_failed: Could not fetch the title.
+      submit_create: Save
 
   feeds:
     index:

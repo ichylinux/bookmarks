@@ -43,6 +43,28 @@ class WelcomeController::DashboardTest < ActionDispatch::IntegrationTest
     assert_select '#calendar', count: 0
   end
 
+  def test_use_bookmarkletがオフのときブックマークレットガジェットを表示しない
+    user.preference.update!(use_bookmarklet: false)
+    sign_in user
+    get root_path
+    assert_response :success
+    assert_select '#bookmarklet_gadget', count: 0
+  end
+
+  def test_use_bookmarkletがオンのときブックマークレットガジェットを表示する
+    user.preference.update!(use_bookmarklet: true, locale: 'ja')
+    Bookmarklet.register!(user, url: 'https://example.com/manual', title: '手動記事')
+    sign_in user
+    get root_path
+    assert_response :success
+    assert_select '#bookmarklet_gadget .gadget-title-text', text: 'ブックマークレット', count: 1
+    assert_select '#bookmarklet_gadget a[href=?]', 'https://example.com/manual', text: '手動記事'
+    assert_select 'form.bookmarklet-new-dialog__form[action=?][data-remote=?][data-gadget-url=?]',
+                  bookmarklets_path, 'true', gadget_bookmarklets_path,
+                  count: 1
+  end
+
+
   def test_ブックマーク追加ダイアログフォームがAJAX送信とガジェットURLを持つ
     sign_in user
     get root_path

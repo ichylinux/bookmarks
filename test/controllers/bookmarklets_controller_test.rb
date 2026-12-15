@@ -1,0 +1,78 @@
+require 'test_helper'
+
+class BookmarkletsControllerTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
+
+  def setup
+    @user = users(:one)
+    @user.preference.update!(use_bookmarklet: true)
+    Bookmarklet.where(user_id: @user.id).delete_all
+    VisitedLink.where(user_id: @user.id).delete_all
+    sign_in @user
+  end
+
+  def test_create_registers_bookmarklet_without_visited_link
+    assert_difference -> { Bookmarklet.count }, 1 do
+      assert_no_difference -> { VisitedLink.count } do
+        post bookmarklets_path, params: {
+          return_to: 'dashboard',
+          bookmarklet: { url: 'https://example.com/saved', title: 'Saved' }
+        }, xhr: true
+      end
+    end
+
+    assert_response :ok
+    row = Bookmarklet.find_by!(user_id: @user.id, url: 'https://example.com/saved')
+    assert_equal 'Saved', row.title
+  end
+
+  def test_create_upserts_existing_url
+    Bookmarklet.register!(@user, url: 'https://example.com/saved', title: 'Old')
+
+    assert_no_difference -> { Bookmarklet.count } do
+      post bookmarklets_path, params: {
+        return_to: 'dashboard',
+        bookmarklet: { url: 'https://example.com/saved', title: 'New' }
+      }, xhr: true
+    end
+
+    assert_response :ok
+    assert_equal 'New', Bookmarklet.find_by!(user_id: @user.id, url: 'https://example.com/saved').title
+  end
+
+  def test_create_requires_authentication
+    sign_out @user
+    post bookmarklets_path, params: { bookmarklet: { url: 'https://example.com/x', title: 'X' } }
+    assert_redirected_to new_user_session_path
+  end
+
+  def test_create_returns_not_found_when_use_bookmarklet_off
+    @user.preference.update!(use_bookmarklet: false)
+    post bookmarklets_path, params: {
+      return_to: 'dashboard',
+      bookmarklet: { url: 'https://example.com/saved', title: 'Saved' }
+    }, xhr: true
+    assert_response :not_found
+  end
+
+  def test_gadget_renders_registered_links
+    Bookmarklet.register!(@user, url: 'https://example.com/saved', title: 'Saved Article')
+    get gadget_bookmarklets_path
+    assert_response :success
+    assert_select '#bookmarklet_gadget'
+    assert_select 'a[href=?]', 'https://example.com/saved', text: 'Saved Article'
+  end
+
+  def test_gadget_returns_not_found_when_use_bookmarklet_off
+    @user.preference.update!(use_bookmarklet: false)
+    get gadget_bookmarklets_path
+    assert_response :not_found
+  end
+
+  def test_new_prefill_from_query
+    get new_bookmarklet_path, params: { url: 'https://example.com/from-browser', title: 'From Browser' }
+    assert_response :success
+    assert_select 'input[name=?][value=?]', 'bookmarklet[url]', 'https://example.com/from-browser'
+    assert_select 'input[name=?][value=?]', 'bookmarklet[title]', 'From Browser'
+  end
+end
