@@ -57,6 +57,12 @@ class BookmarkGadgetMobileCssContractTest < ActiveSupport::TestCase
     )
   end
 
+  test 'bookmarklet gadget dialog does not use bookmark BEM classes' do
+    partial = Rails.root.join('app/views/welcome/_bookmarklet_gadget.html.erb').read
+    refute_match(/bookmark-new-dialog/, partial,
+                 'bookmarklet dialog must use bookmarklet-new-dialog BEM only')
+  end
+
   test 'bookmark_gadget.js stops propagation on mousedown/touchstart for the add link (QUICK-MOB-BM-ADD-01)' do
     assert_match(
       /\.on\(\s*['"]mousedown touchstart['"],\s*['"]\.bookmark-gadget-new-link['"]/,

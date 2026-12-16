@@ -94,7 +94,7 @@ $(document).ready(() => {
     if (e.target === this) this.close();
   });
 
-  $(document).on('ajax:success', '.bookmark-new-dialog__form', function() {
+  $(document).on('ajax:success', '#bookmark-new-dialog .bookmark-new-dialog__form', function() {
     const $form = $(this);
     const dialog = document.getElementById('bookmark-new-dialog');
     const parentId = $form.find('[name="bookmark[parent_id]"]').val();
@@ -106,7 +106,7 @@ $(document).ready(() => {
     if (gadgetUrl) reloadGadget(gadgetUrl, parentId || null);
   });
 
-  $(document).on('ajax:error', '.bookmark-new-dialog__form', function(e) {
+  $(document).on('ajax:error', '#bookmark-new-dialog .bookmark-new-dialog__form', function(e) {
     const xhr = (e.originalEvent || e).detail[2];
     alert((xhr && xhr.responseText) || 'エラーが発生しました');
   });

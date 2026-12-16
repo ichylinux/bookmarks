@@ -454,8 +454,9 @@ $bookmark-folder-child-indent: calc(#{$bookmark-folder-toggle-width} + #{$bookma
   color: inherit;
 }
 
-// Bookmark new dialog / feed settings dialog
+// Gadget modal dialogs (separate BEM blocks, shared rules)
 .bookmark-new-dialog,
+.bookmarklet-new-dialog,
 .feed-settings-dialog {
   border: none;
   border-radius: 8px;
@@ -529,6 +530,7 @@ $bookmark-folder-child-indent: calc(#{$bookmark-folder-toggle-width} + #{$bookma
     align-items: center;
 
     .bookmark-new-dialog__input,
+    .bookmarklet-new-dialog__input,
     .feed-settings-dialog__input {
       flex: 1;
       min-width: 0;

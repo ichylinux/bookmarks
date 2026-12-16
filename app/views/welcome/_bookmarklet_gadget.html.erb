@@ -39,33 +39,33 @@
   </div>
 </div>
 
-<dialog id="bookmarklet-new-dialog" class="bookmark-new-dialog bookmarklet-new-dialog">
-  <div class="bookmark-new-dialog__inner">
-    <div class="bookmark-new-dialog__header">
-      <span class="bookmark-new-dialog__title"><%= t('welcome.bookmarklet_gadget.dialog_title') %></span>
-      <button type="button" class="bookmark-new-dialog__close" aria-label="<%= t('welcome.bookmarklet_gadget.dialog_close_aria_label') %>" data-dialog-close="bookmarklet-new-dialog">&#x2715;</button>
+<dialog id="bookmarklet-new-dialog" class="bookmarklet-new-dialog">
+  <div class="bookmarklet-new-dialog__inner">
+    <div class="bookmarklet-new-dialog__header">
+      <span class="bookmarklet-new-dialog__title"><%= t('welcome.bookmarklet_gadget.dialog_title') %></span>
+      <button type="button" class="bookmarklet-new-dialog__close" aria-label="<%= t('welcome.bookmarklet_gadget.dialog_close_aria_label') %>" data-dialog-close="bookmarklet-new-dialog">&#x2715;</button>
 
     </div>
-    <%= form_tag bookmarklets_path, method: :post, class: 'bookmark-new-dialog__form bookmarklet-new-dialog__form', remote: true, data: { gadget_url: gadget_bookmarklets_path } do %>
+    <%= form_tag bookmarklets_path, method: :post, class: 'bookmarklet-new-dialog__form', remote: true, data: { gadget_url: gadget_bookmarklets_path } do %>
       <%= hidden_field_tag :return_to, 'dashboard' %>
-      <div class="bookmark-new-dialog__field">
+      <div class="bookmarklet-new-dialog__field">
         <%= label_tag 'bookmarklet_url', t('bookmarklets.form.url_placeholder') %>
-        <%= text_field_tag 'bookmarklet[url]', nil, id: 'bookmarklet_url', placeholder: t('bookmarklets.form.url_placeholder'), class: 'bookmark-new-dialog__input' %>
+        <%= text_field_tag 'bookmarklet[url]', nil, id: 'bookmarklet_url', placeholder: t('bookmarklets.form.url_placeholder'), class: 'bookmarklet-new-dialog__input' %>
       </div>
-      <div class="bookmark-new-dialog__field">
+      <div class="bookmarklet-new-dialog__field">
         <%= label_tag 'bookmarklet_title', Bookmarklet.human_attribute_name(:title) %>
-        <div class="bookmark-new-dialog__title-row">
-          <%= text_field_tag 'bookmarklet[title]', nil, id: 'bookmarklet_title', class: 'bookmark-new-dialog__input' %>
+        <div class="bookmarklet-new-dialog__title-row">
+          <%= text_field_tag 'bookmarklet[title]', nil, id: 'bookmarklet_title', class: 'bookmarklet-new-dialog__input' %>
           <button type="button"
                   onclick="bookmarklets.fetch_title_from_url(this); return false;"
                   data-url="<%= fetch_title_bookmarklets_path %>"
                   data-bookmarklet-url-required-message="<%= t('bookmarklets.form.url_required_for_title_fetch') %>"
                   data-bookmarklet-title-fetch-failed-message="<%= t('bookmarklets.form.title_fetch_failed') %>"
-                  class="bookmark-new-dialog__fetch-btn"><%= t('bookmarklets.form.fetch_from_url') %></button>
+                  class="bookmarklet-new-dialog__fetch-btn"><%= t('bookmarklets.form.fetch_from_url') %></button>
         </div>
       </div>
-      <div class="bookmark-new-dialog__actions">
-        <%= submit_tag t('bookmarklets.form.submit_create'), class: 'bookmark-new-dialog__submit' %>
+      <div class="bookmarklet-new-dialog__actions">
+        <%= submit_tag t('bookmarklets.form.submit_create'), class: 'bookmarklet-new-dialog__submit' %>
       </div>
     <% end %>
   </div>
