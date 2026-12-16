@@ -6,6 +6,6 @@ class BookmarkletGadget
   end
 
   def entries
-    @entries ||= Bookmarklet.where(user_id: user.id).order(updated_at: :desc)
+    @entries ||= Bookmarklet.where(user_id: user.id).not_deleted.order(updated_at: :desc)
   end
 end

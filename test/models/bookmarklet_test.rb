@@ -32,6 +32,20 @@ class BookmarkletTest < ActiveSupport::TestCase
     assert_equal 'Updated', row.title
   end
 
+  def test_register_restores_soft_deleted_row
+    row = Bookmarklet.register!(@user, url: 'https://example.com/a', title: 'Old')
+    row.destroy_logically!
+
+    assert_no_difference -> { Bookmarklet.count } do
+      restored = Bookmarklet.register!(@user, url: 'https://example.com/a', title: 'Again')
+      assert_equal row.id, restored.id
+    end
+
+    row.reload
+    assert_not row.deleted?
+    assert_equal 'Again', row.title
+  end
+
   def test_register_defaults_title_to_url
     row = Bookmarklet.register!(@user, url: 'https://example.com/untitled')
     assert_equal 'https://example.com/untitled', row.title

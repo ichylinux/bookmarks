@@ -1,6 +1,8 @@
 require 'uri'
 
 class Bookmarklet < ApplicationRecord
+  include Crud::ByUser
+
   belongs_to :user
 
   MAX_TITLE_LENGTH = 255
@@ -22,7 +24,7 @@ class Bookmarklet < ApplicationRecord
 
     existing = find_by_url_key(user.id, normalized)
     if existing
-      existing.update!(title: resolved_title)
+      existing.update!(title: resolved_title, deleted: false)
       existing
     else
       begin
@@ -31,7 +33,7 @@ class Bookmarklet < ApplicationRecord
         existing = find_by_url_key(user.id, normalized)
         raise unless existing
 
-        existing.update!(title: resolved_title)
+        existing.update!(title: resolved_title, deleted: false)
         existing
       end
     end

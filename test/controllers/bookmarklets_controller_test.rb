@@ -69,21 +69,25 @@ class BookmarkletsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  def test_destroy_removes_bookmarklet
+  def test_destroy_soft_deletes_bookmarklet
     row = Bookmarklet.register!(@user, url: 'https://example.com/saved', title: 'Saved')
-    assert_difference -> { Bookmarklet.count }, -1 do
-      delete bookmarklet_path(row)
+    assert_no_difference -> { Bookmarklet.count } do
+      assert_difference -> { Bookmarklet.not_deleted.count }, -1 do
+        delete bookmarklet_path(row)
+      end
     end
     assert_redirected_to bookmarklets_path
-    assert_nil Bookmarklet.find_by(id: row.id)
+    assert row.reload.deleted?
+    assert_nil Bookmarklet.not_deleted.find_by(id: row.id)
   end
 
   def test_destroy_xhr_returns_ok
     row = Bookmarklet.register!(@user, url: 'https://example.com/saved', title: 'Saved')
-    assert_difference -> { Bookmarklet.count }, -1 do
+    assert_no_difference -> { Bookmarklet.count } do
       delete bookmarklet_path(row), xhr: true
     end
     assert_response :ok
+    assert row.reload.deleted?
   end
 
   def test_destroy_returns_not_found_for_other_user
