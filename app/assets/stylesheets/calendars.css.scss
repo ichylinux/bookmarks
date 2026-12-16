@@ -56,7 +56,7 @@ table.calendar {
       }
     }
 
-    td:hover {
+    td.selected {
       position: relative;
 
       &::after {
@@ -64,6 +64,18 @@ table.calendar {
         position: absolute;
         inset: 0;
         border: 2px solid #595757;
+        pointer-events: none;
+      }
+    }
+
+    td:hover:not(.selected) {
+      position: relative;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid #c4c4c4;
         pointer-events: none;
       }
     }
