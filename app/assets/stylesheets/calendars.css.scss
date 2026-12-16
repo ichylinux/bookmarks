@@ -55,6 +55,18 @@ table.calendar {
         color: #FF0000;
       }
     }
+
+    td:hover {
+      position: relative;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 2px solid #595757;
+        pointer-events: none;
+      }
+    }
     
     td.previous_month, td.next_month {
       div.day {
