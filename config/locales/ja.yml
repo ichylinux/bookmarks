@@ -300,6 +300,7 @@ ja:
     note: ノート
     preferences: 設定
     bookmarks: ブックマーク
+    bookmarklets: ブックマークレット
     todos: タスク
     feeds: フィード
     feed_article_histories: 履歴
@@ -648,7 +649,11 @@ ja:
 
   bookmarklets:
     created: ブックマークレットを登録しました
+    destroyed: ブックマークレットを削除しました
     create_failed: 登録に失敗しました
+    index:
+      empty: 1件も登録されていません。
+      actions: 操作
     form:
       url_placeholder: URL
       fetch_from_url: URLから取得

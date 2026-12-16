@@ -300,6 +300,7 @@ en:
     note: Note
     preferences: Preferences
     bookmarks: Bookmarks
+    bookmarklets: Bookmarklets
     todos: Tasks
     feeds: Feeds
     feed_article_histories: Reading history
@@ -648,7 +649,11 @@ en:
 
   bookmarklets:
     created: Bookmarklet saved
+    destroyed: Bookmarklet deleted
     create_failed: Could not save bookmarklet
+    index:
+      empty: Nothing saved yet.
+      actions: Actions
     form:
       url_placeholder: URL
       fetch_from_url: Fetch From URL

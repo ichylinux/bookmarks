@@ -31,7 +31,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :bookmarklets, only: %i[create] do
+  resources :bookmarklets, only: %i[index create destroy] do
     collection do
       get 'fetch_title'
       get 'gadget'

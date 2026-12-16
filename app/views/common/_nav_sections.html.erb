@@ -5,6 +5,9 @@
   <% end %>
   <%= render 'common/nav_item', variant: variant, label: t('nav.preferences'), url: preferences_path, icon: :preferences %>
   <%= render 'common/nav_item', variant: variant, label: t('nav.bookmarks'), url: bookmarks_path, icon: :bookmark %>
+  <% if current_user.preference&.use_bookmarklet? %>
+    <%= render 'common/nav_item', variant: variant, label: t('nav.bookmarklets'), url: bookmarklets_path, icon: :bookmarklet %>
+  <% end %>
   <%= render 'common/nav_item', variant: variant, label: t('nav.todos'), url: todos_path, icon: :todo %>
   <%= render 'common/nav_item', variant: variant, label: t('nav.feeds'), url: feeds_path, icon: :feed %>
   <%= render 'common/nav_item', variant: variant, label: t('nav.mastodon'), url: mastodon_accounts_path, icon: :mastodon %>

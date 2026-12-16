@@ -1,0 +1,29 @@
+<% unless @bookmarklets.present? %>
+  <div><%= t('bookmarklets.index.empty') %></div>
+<% else %>
+  <div class="feeds-table-scroll">
+    <table class="feeds">
+      <thead>
+        <tr>
+          <th><%= Bookmarklet.human_attribute_name :title %></th>
+          <th><%= Bookmarklet.human_attribute_name :url %></th>
+          <th><%= t('bookmarklets.index.actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @bookmarklets.each do |bookmarklet| %>
+          <tr>
+            <td>
+              <% link_opts = current_user.preference.open_links_in_new_tab? ? { target: '_blank', rel: 'noopener noreferrer' } : {} %>
+              <%= link_to bookmarklet.title, bookmarklet.url, **link_opts %>
+            </td>
+            <td><div class="feed_url"><%= bookmarklet.url %></div></td>
+            <td class="feeds-action">
+              <%= link_to t('actions.delete'), bookmarklet_path(bookmarklet), method: 'delete', data: { confirm: t('messages.confirm_delete', name: bookmarklet.title) } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

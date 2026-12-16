@@ -55,3 +55,28 @@ end
   assert has_no_selector?('dialog#bookmarklet-new-dialog[open]', visible: :all)
   capture
 end
+
+もし /^ブックマークレット管理ページで登録した項目が表示されています。$/ do
+  visit bookmarklets_path
+  assert_equal bookmarklets_path, current_path
+  assert has_link?(@bookmarklet_title, href: @bookmarklet_url)
+  capture
+end
+
+もし /^ブックマークレット管理ページで登録した項目を削除します。$/ do
+  visit bookmarklets_path
+  accept_confirm do
+    within 'table.feeds' do
+      click_on '削除', match: :first
+    end
+  end
+  assert has_no_link?(@bookmarklet_title, href: @bookmarklet_url)
+  capture
+end
+
+ならば /^ブックマークレットガジェットに登録した項目が表示されていません。$/ do
+  visit root_path
+  navigate_to_bookmarklet_gadget_column!
+  assert has_no_selector?('#bookmarklet_gadget a', text: @bookmarklet_title)
+  capture
+end

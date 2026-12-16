@@ -55,6 +55,45 @@ class BookmarkletsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  def test_index_lists_bookmarklets
+    Bookmarklet.register!(@user, url: 'https://example.com/saved', title: 'Saved Article')
+    get bookmarklets_path
+    assert_response :success
+    assert_select 'a[href=?]', 'https://example.com/saved', text: 'Saved Article'
+    assert_select 'a', text: I18n.t('actions.delete')
+  end
+
+  def test_index_returns_not_found_when_use_bookmarklet_off
+    @user.preference.update!(use_bookmarklet: false)
+    get bookmarklets_path
+    assert_response :not_found
+  end
+
+  def test_destroy_removes_bookmarklet
+    row = Bookmarklet.register!(@user, url: 'https://example.com/saved', title: 'Saved')
+    assert_difference -> { Bookmarklet.count }, -1 do
+      delete bookmarklet_path(row)
+    end
+    assert_redirected_to bookmarklets_path
+    assert_nil Bookmarklet.find_by(id: row.id)
+  end
+
+  def test_destroy_xhr_returns_ok
+    row = Bookmarklet.register!(@user, url: 'https://example.com/saved', title: 'Saved')
+    assert_difference -> { Bookmarklet.count }, -1 do
+      delete bookmarklet_path(row), xhr: true
+    end
+    assert_response :ok
+  end
+
+  def test_destroy_returns_not_found_for_other_user
+    other = users(:two)
+    row = Bookmarklet.register!(other, url: 'https://example.com/other', title: 'Other')
+    delete bookmarklet_path(row)
+    assert_response :not_found
+    assert Bookmarklet.exists?(row.id)
+  end
+
   def test_gadget_renders_registered_links
     Bookmarklet.register!(@user, url: 'https://example.com/saved', title: 'Saved Article')
     get gadget_bookmarklets_path

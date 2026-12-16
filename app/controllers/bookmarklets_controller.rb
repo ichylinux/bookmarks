@@ -1,6 +1,14 @@
 require 'uri'
 
 class BookmarkletsController < ApplicationController
+  before_action :preload_bookmarklet, only: %i[destroy]
+
+  def index
+    head :not_found and return unless current_user.preference.use_bookmarklet?
+
+    @bookmarklets = Bookmarklet.where(user_id: current_user.id).order(updated_at: :desc)
+  end
+
   def create
     head :not_found and return unless current_user.preference.use_bookmarklet?
 
@@ -26,6 +34,18 @@ class BookmarkletsController < ApplicationController
       render plain: message, status: :unprocessable_entity
     else
       redirect_to root_path, alert: message
+    end
+  end
+
+  def destroy
+    head :not_found and return unless current_user.preference.use_bookmarklet?
+
+    @bookmarklet.destroy!
+
+    if request.xhr?
+      head :ok
+    else
+      redirect_to bookmarklets_path, notice: t('bookmarklets.destroyed')
     end
   end
 
@@ -60,6 +80,11 @@ class BookmarkletsController < ApplicationController
   end
 
   private
+
+  def preload_bookmarklet
+    @bookmarklet = Bookmarklet.find_by(id: params[:id], user_id: current_user.id)
+    head :not_found and return unless @bookmarklet
+  end
 
   def bookmarklet_params
     params.require(:bookmarklet).permit(:url, :title)
