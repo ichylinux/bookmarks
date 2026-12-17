@@ -56,7 +56,9 @@ Rails.application.configure do
 
   # Fixture hosts such as slashdot.jp do not resolve in this sandbox.
   # WebMock still answers the HTTP call. Production leaves this false.
+  # Skipped for dad:setup (Docker image build), where only config/ is copied
+  # and app/services is not present yet — same guard as config/routes.rb.
   config.after_initialize do
-    SafeOutboundUrl.allow_unresolved = true
+    SafeOutboundUrl.allow_unresolved = true unless ARGV.first =~ /^dad:setup(:.+)?/
   end
 end
