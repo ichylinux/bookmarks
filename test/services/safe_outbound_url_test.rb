@@ -1,6 +1,39 @@
 require 'test_helper'
 
 class SafeOutboundUrlTest < ActiveSupport::TestCase
+  def test_rejects_nat64_and_6to4_literals
+    assert_raises(SafeOutboundUrl::Error) { SafeOutboundUrl.parse!('http://[64:ff9b::7f00:1]/') }
+    assert_raises(SafeOutboundUrl::Error) { SafeOutboundUrl.parse!('http://[2002:7f00:1::]/') }
+  end
+
+  def test_unresolved_name_is_rejected_unless_empty_lookups_are_allowed
+    SafeOutboundUrl.allow_unresolved = false
+    resolver = Class.new do
+      def self.getaddresses(_host)
+        []
+      end
+    end
+
+    assert_raises(SafeOutboundUrl::Error) do
+      SafeOutboundUrl.parse!('http://slashdot.jp/feed.xml', resolver: resolver)
+    end
+  end
+
+  def test_rejects_abbreviated_loopback_hosts_even_when_empty_lookups_are_allowed
+    SafeOutboundUrl.allow_unresolved = true
+    resolver = Class.new do
+      def self.getaddresses(_host)
+        []
+      end
+    end
+
+    %w[http://127.1/ http://2130706433/ http://0x7f000001/ http://0177.0.0.1/].each do |url|
+      assert_raises(SafeOutboundUrl::Error, url) do
+        SafeOutboundUrl.parse!(url, resolver: resolver)
+      end
+    end
+  end
+
   def test_rejects_loopback_and_private_addresses
     assert_raises(SafeOutboundUrl::Error) { SafeOutboundUrl.parse!('http://127.0.0.1/latest') }
     assert_raises(SafeOutboundUrl::Error) { SafeOutboundUrl.parse!('http://10.1.2.3/feed') }

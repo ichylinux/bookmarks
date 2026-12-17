@@ -60,8 +60,9 @@ class Bookmark < ApplicationRecord
   def url_must_be_http_or_https
     return if url.blank?
 
-    uri = URI.parse(url.to_s)
-    return if uri.scheme.nil?
+    raw = url.to_s.strip
+    uri = URI.parse(raw)
+    return if uri.scheme.nil? && uri.host.nil?
     return if (uri.is_a?(URI::HTTP) || uri.is_a?(URI::HTTPS)) && uri.host.present?
 
     errors.add(:url, :invalid)

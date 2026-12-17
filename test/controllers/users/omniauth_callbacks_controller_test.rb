@@ -100,6 +100,23 @@ class Users::OmniauthCallbacksControllerTest < ActionDispatch::IntegrationTest
     assert_not created.deleted?
   end
 
+  def test_facebook_callback_redirects_when_the_uid_belongs_to_a_deleted_user
+    deleted = users(:one)
+    deleted.destroy_account!
+    OauthIdentity.create!(user: deleted, provider: 'facebook', uid: 'fb-deleted-uid')
+    OmniAuth.config.mock_auth[:facebook] = OmniAuth::AuthHash.new(
+      'provider' => 'facebook',
+      'uid' => 'fb-deleted-uid',
+      'info' => { 'email' => 'fresh-facebook@example.com', 'name' => 'FB' }
+    )
+
+    assert_no_difference 'User.count' do
+      get '/users/auth/facebook/callback'
+    end
+    assert_redirected_to new_user_session_path
+    assert_equal I18n.t('devise.failure.deleted_account', locale: :ja), flash[:alert]
+  end
+
   def test_oauth_callback_stops_for_otp_when_two_factor_is_enabled
     u = users(:one)
     u.enable_two_factor!

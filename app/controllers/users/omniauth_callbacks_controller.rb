@@ -38,6 +38,8 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
     @user = e.record
     session["devise.#{kind.downcase}_data"] = request.env["omniauth.auth"].except("extra")
     redirect_to new_user_registration_url, alert: @user.errors.full_messages.join("\n")
+  rescue OauthIdentity::UidOwnedByAnotherUserError
+    redirect_to new_user_session_path, alert: t('devise.failure.deleted_account')
   end
 
 end

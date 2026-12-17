@@ -120,6 +120,45 @@ class OmniAuth::Strategies::MastodonTest < ActiveSupport::TestCase
     assert_equal INSTANCE, env['rack.session'][:mastodon_oauth_instance]
   end
 
+  def test_request_phase_returns_the_failure_when_the_instance_is_blocked
+    env = build_env(session: { mastodon_instance: INSTANCE })
+    @strategy.instance_variable_set(:@env, env)
+    original = OmniAuth.config.on_failure
+    OmniAuth.config.on_failure = ->(_env) { [302, { 'Location' => '/users/auth/failure?message=invalid_credentials' }, []] }
+
+    status, headers, = SafeOutboundUrl.stub(:parse!, ->(*) { raise SafeOutboundUrl::Error }) do
+      @strategy.request_phase
+    end
+
+    assert_equal 302, status
+    assert_includes headers['Location'], '/failure'
+    refute_includes headers['Location'], '/oauth/authorize'
+    assert_not_requested :post, %r{/api/v1/apps}
+  ensure
+    OmniAuth.config.on_failure = original
+  end
+
+  def test_callback_phase_returns_the_failure_when_the_instance_is_blocked
+    env = build_env(
+      path: '/users/auth/mastodon/callback',
+      params: { code: 'auth-code' },
+      session: { mastodon_instance: INSTANCE }
+    )
+    @strategy.instance_variable_set(:@env, env)
+    original = OmniAuth.config.on_failure
+    OmniAuth.config.on_failure = ->(_env) { [302, { 'Location' => '/users/auth/failure?message=invalid_credentials' }, []] }
+
+    status, headers, = SafeOutboundUrl.stub(:parse!, ->(*) { raise SafeOutboundUrl::Error }) do
+      @strategy.callback_phase
+    end
+
+    assert_equal 302, status
+    assert_includes headers['Location'], '/failure'
+    assert_not_requested :post, %r{/oauth/token}
+  ensure
+    OmniAuth.config.on_failure = original
+  end
+
   def test_request_phase_fails_without_mastodon_instance_in_session
     env = build_env(session: {})
     @strategy.instance_variable_set(:@env, env)

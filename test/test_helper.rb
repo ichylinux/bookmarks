@@ -11,6 +11,7 @@ class ActiveSupport::TestCase
 
   setup do
     AuthRateLimit.store.clear
+    SafeOutboundUrl.allow_unresolved = true
   end
 
   # Add more helper methods to be used by all tests here...

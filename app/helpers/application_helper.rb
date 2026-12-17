@@ -12,7 +12,7 @@ module ApplicationHelper
     return if raw.blank?
 
     uri = URI.parse(raw)
-    return raw if uri.scheme.nil?
+    return raw if uri.scheme.nil? && uri.host.nil?
     return raw if uri.is_a?(URI::HTTP) && uri.host.present?
 
     nil

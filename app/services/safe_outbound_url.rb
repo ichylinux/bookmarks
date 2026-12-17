@@ -18,7 +18,14 @@ class SafeOutboundUrl
     ff00::/8
     2001:db8::/32
     fc00::/7
+    64:ff9b::/96
+    2002::/16
   ].freeze
+
+  class << self
+    attr_accessor :allow_unresolved
+  end
+  self.allow_unresolved = false
 
   def self.parse!(raw, resolver: Resolv)
     uri = URI.parse(raw.to_s.strip)
@@ -26,9 +33,7 @@ class SafeOutboundUrl
 
     addresses = addresses_for(uri.host, resolver)
     if addresses.empty?
-      # A test stub can answer HTTP for a name this sandbox cannot resolve.
-      # Production still refuses a name that has no address.
-      raise Error unless defined?(Rails) && Rails.env.test?
+      raise Error unless allow_unresolved
     else
       addresses.each { |ip| raise Error unless public_ip?(ip) }
     end
@@ -40,9 +45,66 @@ class SafeOutboundUrl
 
   def self.addresses_for(host, resolver)
     bare = host.delete_prefix('[').delete_suffix(']')
-    return [bare] if ip_literal?(bare)
+    literal = canonical_ip(bare)
+    return [literal] if literal
 
     resolver.getaddresses(host)
+  end
+
+  def self.canonical_ip(host)
+    return host if ip_literal?(host)
+
+    parts = decimal_parts(host)
+    return if parts.nil?
+
+    inet_aton(parts)
+  end
+
+  def self.decimal_parts(host)
+    return unless host.match?(/\A(?:0x[0-9a-f]+|\d+)(?:\.(?:0x[0-9a-f]+|\d+)){0,3}\z/i)
+
+    host.split('.').map { |part| integer_part(part) }
+  end
+
+  def self.integer_part(part)
+    if part.match?(/\A0x[0-9a-f]+\z/i)
+      Integer(part)
+    elsif part.match?(/\A0\d+\z/)
+      Integer(part, 8)
+    else
+      Integer(part)
+    end
+  rescue ArgumentError
+    nil
+  end
+
+  def self.inet_aton(parts)
+    return if parts.any?(&:nil?)
+
+    case parts.length
+    when 1
+      ipv4(parts[0])
+    when 2
+      a, b = parts
+      return if a > 0xff || b > 0xffffff
+
+      ipv4((a << 24) | b)
+    when 3
+      a, b, c = parts
+      return if a > 0xff || b > 0xff || c > 0xffff
+
+      ipv4((a << 24) | (b << 16) | c)
+    when 4
+      return if parts.any? { |part| part > 0xff }
+
+      parts.join('.')
+    end
+  end
+
+  def self.ipv4(number)
+    return if number.negative? || number > 0xffffffff
+
+    [number].pack('N').unpack('C4').join('.')
   end
 
   def self.ip_literal?(host)
@@ -59,5 +121,6 @@ class SafeOutboundUrl
     blocked = addr.ipv4? ? IPV4_BLOCKED : IPV6_BLOCKED
     blocked.none? { |cidr| IPAddr.new(cidr).include?(addr) }
   end
-  private_class_method :addresses_for, :ip_literal?, :public_ip?
+  private_class_method :addresses_for, :canonical_ip, :decimal_parts, :integer_part, :inet_aton, :ipv4,
+                       :ip_literal?, :public_ip?
 end

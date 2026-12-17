@@ -31,7 +31,13 @@ end
 end
 
 もし /^URLを入力し、「URLから取得」ボタンでサイトのタイトルを取得します。$/ do
-  @bookmark_url = URI.join(current_url, '/').to_s
+  # The app refuses loopback fetches, so the title comes from a public URL stub.
+  @bookmark_url = 'https://example.com/bookmark-e2e'
+  WebMock.stub_request(:get, @bookmark_url).to_return(
+    status: 200,
+    body: '<html><head><title>E2E Bookmark</title></head></html>',
+    headers: { 'Content-Type' => 'text/html' }
+  )
   fill_in 'bookmark[url]', with: @bookmark_url
   click_button 'URLから取得'
   assert wait_until { find('#bookmark_title').value.present? }, 'URLからタイトルが取得されていません'

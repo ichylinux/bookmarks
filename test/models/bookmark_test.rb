@@ -17,6 +17,17 @@ class BookmarkTest < ActiveSupport::TestCase
     assert bookmark.errors[:parent_id].present?
   end
 
+  def test_url_rejects_a_protocol_relative_value
+    bookmark = Bookmark.new(
+      user_id: users(:one).id,
+      title: 'Phish',
+      url: '//evil.example/phish'
+    )
+
+    assert_not bookmark.valid?
+    assert bookmark.errors[:url].present?
+  end
+
   def test_url_rejects_a_non_http_scheme
     bookmark = Bookmark.new(
       user_id: users(:one).id,

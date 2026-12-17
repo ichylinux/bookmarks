@@ -313,6 +313,24 @@ class BookmarksControllerTest < ActionDispatch::IntegrationTest
     assert_select 'a', text: 'Secret folder', count: 0
   end
 
+  def test_index_does_not_link_a_javascript_url
+    owner = user
+    bookmark = Bookmark.create!(
+      user_id: owner.id,
+      title: 'Script bookmark',
+      url: 'https://example.com/ok',
+      deleted: false
+    )
+    bookmark.update_columns(url: 'javascript:alert(1)')
+    sign_in owner
+
+    get bookmarks_path
+
+    assert_response :success
+    assert_select 'a[href=?]', 'javascript:alert(1)', count: 0
+    assert_select 'span', text: 'Script bookmark'
+  end
+
   def test_fetch_title_does_not_request_loopback
     sign_in user
     WebMock.stub_request(:get, %r{\Ahttp://127\.0\.0\.1}).to_return(

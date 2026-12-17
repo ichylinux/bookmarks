@@ -276,6 +276,23 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
+  def test_facebook_from_omniauth_does_not_leave_a_user_when_the_uid_is_taken_by_a_deleted_account
+    deleted = users(:one)
+    deleted.destroy_account!
+    OauthIdentity.create!(user: deleted, provider: 'facebook', uid: 'fb-deleted-uid')
+    auth = OmniAuth::AuthHash.new(
+      'provider' => 'facebook',
+      'uid' => 'fb-deleted-uid',
+      'info' => { 'email' => 'fresh-facebook@example.com', 'name' => 'FB' }
+    )
+
+    assert_no_difference 'User.count' do
+      assert_raises(OauthIdentity::UidOwnedByAnotherUserError) do
+        User.from_omniauth(auth)
+      end
+    end
+  end
+
   def test_facebook_from_omniauth_raises_when_email_taken_by_deleted_user
     u = User.create!(email: 'fb-deleted@example.com', password: Devise.friendly_token[0, 20])
     u.destroy_account!

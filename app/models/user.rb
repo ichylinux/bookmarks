@@ -79,17 +79,19 @@ class User < ApplicationRecord
         OauthIdentity.upsert_for!(user: user, provider: 'twitter2', uid: uid)
         user
       else
-        new_user = User.create!(
-          oauth2_token: creds['token'],
-          oauth2_refresh_token: creds['refresh_token'],
-          oauth2_token_expires_at: expires_at,
-          x_user_name: data['name'],
-          # OAUTH-02: real email stored on create
-          email: email_for_new_oauth_user(data['email']),
-          password: Devise.friendly_token[0, 20]
-        )
-        OauthIdentity.upsert_for!(user: new_user, provider: 'twitter2', uid: uid)
-        new_user
+        User.transaction do
+          new_user = User.create!(
+            oauth2_token: creds['token'],
+            oauth2_refresh_token: creds['refresh_token'],
+            oauth2_token_expires_at: expires_at,
+            x_user_name: data['name'],
+            # OAUTH-02: real email stored on create
+            email: email_for_new_oauth_user(data['email']),
+            password: Devise.friendly_token[0, 20]
+          )
+          OauthIdentity.upsert_for!(user: new_user, provider: 'twitter2', uid: uid)
+          new_user
+        end
       end
     when :mastodon
       instance = mastodon_oauth_instance(access_token, data)
@@ -102,12 +104,14 @@ class User < ApplicationRecord
         return user
       end
 
-      new_user = User.create!(
-        email: email_for_new_oauth_user(data['email']),
-        password: Devise.friendly_token[0, 20]
-      )
-      OauthIdentity.upsert_for!(user: new_user, provider: 'mastodon', uid: composite_uid)
-      new_user
+      User.transaction do
+        new_user = User.create!(
+          email: email_for_new_oauth_user(data['email']),
+          password: Devise.friendly_token[0, 20]
+        )
+        OauthIdentity.upsert_for!(user: new_user, provider: 'mastodon', uid: composite_uid)
+        new_user
+      end
     else
       provision_oauth_user(access_token['provider'], access_token.uid, data['email'])
     end
@@ -271,12 +275,14 @@ class User < ApplicationRecord
       return user
     end
 
-    new_user = User.create!(
-      email: email_for_new_oauth_user(email),
-      password: Devise.friendly_token[0, 20]
-    )
-    OauthIdentity.upsert_for!(user: new_user, provider: provider, uid: uid)
-    new_user
+    User.transaction do
+      new_user = User.create!(
+        email: email_for_new_oauth_user(email),
+        password: Devise.friendly_token[0, 20]
+      )
+      OauthIdentity.upsert_for!(user: new_user, provider: provider, uid: uid)
+      new_user
+    end
   end
   private_class_method :provision_oauth_user
 
