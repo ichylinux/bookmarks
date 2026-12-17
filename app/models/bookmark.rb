@@ -9,7 +9,10 @@ class Bookmark < ApplicationRecord
 
   validates :title, presence: true
   validate :url_validation
-  validate :url_must_be_http_or_https
+  # Only on change: rows saved before these checks existed (javascript: URLs,
+  # parents in deleted folders) must still be editable and soft-deletable.
+  validate :url_must_be_http_or_https, if: :will_save_change_to_url?
+  validate :parent_must_be_own_live_folder, if: :will_save_change_to_parent_id?
   validate :validate_nesting_depth
 
   def folder?
@@ -48,8 +51,11 @@ class Bookmark < ApplicationRecord
     # 自分自身を親に設定することはできない
     if parent_id == id
       errors.add(:parent_id, "can't be set to itself")
-      return
     end
+  end
+
+  def parent_must_be_own_live_folder
+    return if parent_id.blank? || parent_id == id || folder?
 
     parent = Bookmark.find_by(id: parent_id)
     return if parent&.user_id == user_id && parent.folder? && !parent.deleted?
@@ -59,14 +65,8 @@ class Bookmark < ApplicationRecord
 
   def url_must_be_http_or_https
     return if url.blank?
+    return if HttpUrl.http_or_relative?(url)
 
-    raw = url.to_s.strip
-    uri = URI.parse(raw)
-    return if uri.scheme.nil? && uri.host.nil?
-    return if (uri.is_a?(URI::HTTP) || uri.is_a?(URI::HTTPS)) && uri.host.present?
-
-    errors.add(:url, :invalid)
-  rescue URI::InvalidURIError
     errors.add(:url, :invalid)
   end
 end

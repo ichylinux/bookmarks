@@ -64,4 +64,20 @@ class TwoFactorSetupControllerTest < ActionDispatch::IntegrationTest
     get users_two_factor_setup_path
     assert_response :redirect
   end
+
+  def test_disable_attempts_are_rate_limited
+    user.enable_two_factor!
+    sign_in user
+
+    AuthRateLimit::LIMIT.times do
+      delete users_two_factor_setup_path, params: { otp_attempt: '000000' }
+      assert_response :unprocessable_entity
+    end
+
+    totp = ROTP::TOTP.new(user.otp_secret)
+    delete users_two_factor_setup_path, params: { otp_attempt: totp.now }
+    assert_redirected_to users_two_factor_setup_path
+    assert_equal I18n.t('devise.failure.rate_limited', locale: :ja), flash[:alert]
+    assert user.reload.two_factor_enabled?
+  end
 end

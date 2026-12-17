@@ -15,6 +15,11 @@ class SafeOutboundUrl
 
   IPV6_BLOCKED = %w[
     ::/128
+    ::/96
+    ::ffff:0:0:0/96
+    100::/64
+    2001::/32
+    fec0::/10
     ff00::/8
     2001:db8::/32
     fc00::/7
@@ -27,9 +32,19 @@ class SafeOutboundUrl
   end
   self.allow_unresolved = false
 
+  # A checked URL plus the address it must be fetched from. Connecting to
+  # +ip+ (not re-resolving +uri.host+) closes the DNS-rebinding gap between
+  # the check and the connection. +ip+ is nil only when allow_unresolved let
+  # an unresolvable host through (test environment).
+  Target = Struct.new(:uri, :ip)
+
   def self.parse!(raw, resolver: Resolv)
-    uri = URI.parse(raw.to_s.strip)
-    raise Error unless uri.is_a?(URI::HTTP) && uri.host.present?
+    resolve!(raw, resolver: resolver).uri
+  end
+
+  def self.resolve!(raw, resolver: Resolv)
+    uri = HttpUrl.parse(raw)
+    raise Error unless uri && HttpUrl.absolute_http?(uri)
 
     addresses = addresses_for(uri.host, resolver)
     if addresses.empty?
@@ -38,7 +53,7 @@ class SafeOutboundUrl
       addresses.each { |ip| raise Error unless public_ip?(ip) }
     end
 
-    uri
+    Target.new(uri, addresses.first&.to_s)
   rescue URI::InvalidURIError, IPAddr::InvalidAddressError, Resolv::ResolvError, SocketError
     raise Error
   end

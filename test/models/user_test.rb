@@ -337,4 +337,19 @@ class UserTest < ActiveSupport::TestCase
       [never, stale, recent].each { |u| u.delete if User.exists?(u.id) }
     end
   end
+
+  def test_twitter2_reauth_keeps_dummy_email_when_x_email_belongs_to_another_user
+    u = users(:twitter_user)
+    taken = users(:one).email
+    auth = OmniAuth::AuthHash.new(
+      'provider' => 'twitter2',
+      'uid' => u.twitter_oauth_uid,
+      'info' => { 'name' => u.x_user_name, 'email' => taken },
+      'credentials' => { 'token' => 't', 'refresh_token' => 'r', 'expires_at' => Time.now.to_i + 3600, 'expires' => true }
+    )
+
+    assert_nothing_raised { User.from_omniauth(auth) }
+    assert_match(/\Adummy_/, u.reload.email)
+    assert_equal 't', u.oauth2_token
+  end
 end

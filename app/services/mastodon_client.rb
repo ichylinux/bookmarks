@@ -13,7 +13,6 @@ class MastodonClient
   # Returns { success: true, items: [{ text:, url: }, ...] }
   # or { success: false, error: :timeout | :network | :not_found | :api_error | :parse_error }
   def fetch_recent_status_previews(username:, limit:)
-    SafeOutboundUrl.parse!("https://#{@instance_host}/") unless @forced_connection
     conn = build_connection
     acct = "#{username}@#{@instance_host}"
     lookup = conn.get('/api/v1/accounts/lookup', { acct: acct })
@@ -52,9 +51,9 @@ class MastodonClient
   def build_connection
     return @forced_connection if @forced_connection
 
-    Faraday.new(url: "https://#{@instance_host}", request: { open_timeout: CONNECT_TIMEOUT, timeout: READ_TIMEOUT }) do |f|
-      f.adapter Faraday.default_adapter
-    end
+    # Pinned to the address SafeOutboundUrl checked, so DNS cannot swap in a
+    # private address between the check and the connection.
+    SafeHttp.pinned_connection("https://#{@instance_host}/", open_timeout: CONNECT_TIMEOUT, timeout: READ_TIMEOUT)
   end
 
   def parse_json(body)

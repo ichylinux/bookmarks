@@ -67,4 +67,20 @@ class FeedTest < ActiveSupport::TestCase
     assert_equal 'https://cdn.example.com/channel.png', f.gadget_title_icon_image_url
   end
 
+
+  def test_feed_url_with_japanese_characters_is_fetched
+    WebMock.stub_request(:get, 'https://news.example.com/rss/search?q=%E6%9D%B1%E4%BA%AC&hl=ja').to_return(
+      status: 200,
+      body: '<?xml version="1.0"?><rss version="2.0"><channel><title>東京</title></channel></rss>'
+    )
+    feed = Feed.new(
+      user_id: users(:one).id,
+      title: 't',
+      feed_url: 'https://news.example.com/rss/search?q=東京&hl=ja',
+      display_count: 5
+    )
+
+    assert feed.feed?
+    assert_equal '東京', feed.feed.title
+  end
 end

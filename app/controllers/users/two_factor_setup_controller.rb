@@ -1,4 +1,10 @@
 class Users::TwoFactorSetupController < ApplicationController
+  # enable and disable both check an OTP; cap the guesses per signed-in user.
+  rate_limit to: AuthRateLimit::LIMIT, within: AuthRateLimit::WINDOW, only: %i[enable disable],
+             store: AuthRateLimit.store, name: 'otp-setup',
+             by: -> { "user:#{current_user.id}" },
+             with: -> { redirect_to users_two_factor_setup_path, alert: I18n.t('devise.failure.rate_limited') }
+
   def show
     if current_user.two_factor_enabled?
       render :enabled

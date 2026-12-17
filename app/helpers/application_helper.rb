@@ -11,13 +11,7 @@ module ApplicationHelper
     raw = url.to_s.strip
     return if raw.blank?
 
-    uri = URI.parse(raw)
-    return raw if uri.scheme.nil? && uri.host.nil?
-    return raw if uri.is_a?(URI::HTTP) && uri.host.present?
-
-    nil
-  rescue URI::InvalidURIError, ArgumentError
-    nil
+    HttpUrl.http_or_relative?(raw) ? raw : nil
   end
 
   # Returns changelog entries sorted by date (descending), capped at 10.

@@ -99,4 +99,21 @@ class TwoFactorAuthenticationControllerTest < ActionDispatch::IntegrationTest
     assert_select 'html[lang=?]', 'ja'
     assert_select 'label', text: I18n.t('two_factor.code_label', locale: :ja)
   end
+
+  def test_otp_attempts_are_limited_per_user_across_ips
+    user.enable_two_factor!
+    AuthRateLimit::LIMIT.times do |i|
+      ip = "203.0.113.#{i + 1}"
+      post user_session_path, params: { user: { email: user.email, password: 'testtest' } },
+                              headers: { 'REMOTE_ADDR' => ip }
+      post users_two_factor_authentication_path, params: { otp_attempt: '000000' },
+                                                 headers: { 'REMOTE_ADDR' => ip }
+    end
+
+    totp = ROTP::TOTP.new(user.otp_secret)
+    post users_two_factor_authentication_path, params: { otp_attempt: totp.now },
+                                               headers: { 'REMOTE_ADDR' => '203.0.113.200' }
+    assert_redirected_to users_two_factor_authentication_path
+    assert_equal I18n.t('devise.failure.rate_limited', locale: :ja), flash[:alert]
+  end
 end

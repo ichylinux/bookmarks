@@ -73,7 +73,11 @@ class User < ApplicationRecord
           oauth2_token_expires_at: expires_at
         }
         # OAUTH-03: overwrite dummy email with real X email on re-auth when user lacks a valid email
-        attrs[:email] = data['email'] if data['email'].present? && !user.has_valid_email?
+        # Skip it when another account owns that address: the unique index would raise.
+        x_email = data['email'].to_s.strip.presence
+        if x_email && !user.has_valid_email? && !User.where.not(id: user.id).exists?(email: x_email)
+          attrs[:email] = x_email
+        end
         user.assign_attributes(attrs)
         user.save(validate: false)
         OauthIdentity.upsert_for!(user: user, provider: 'twitter2', uid: uid)

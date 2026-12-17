@@ -3,6 +3,11 @@ class Users::TwoFactorAuthenticationController < ApplicationController
   rate_limit to: AuthRateLimit::LIMIT, within: AuthRateLimit::WINDOW, only: :verify,
              store: AuthRateLimit.store, name: 'otp',
              with: -> { redirect_to users_two_factor_authentication_path, alert: I18n.t('devise.failure.rate_limited') }
+  # Per pending user as well, so rotating IPs does not reset the OTP budget.
+  rate_limit to: AuthRateLimit::LIMIT, within: AuthRateLimit::WINDOW, only: :verify,
+             store: AuthRateLimit.store, name: 'otp-user',
+             by: -> { session[:otp_user_id] ? "user:#{session[:otp_user_id]}" : request.remote_ip },
+             with: -> { redirect_to users_two_factor_authentication_path, alert: I18n.t('devise.failure.rate_limited') }
 
   def show
     unless session[:otp_user_id]

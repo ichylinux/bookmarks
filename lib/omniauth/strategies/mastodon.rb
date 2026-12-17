@@ -38,6 +38,8 @@ module OmniAuth
         return registration if registration.is_a?(Array)
 
         super
+      rescue SafeOutboundUrl::Error => e
+        fail!(:invalid_credentials, e)
       end
 
       def callback_phase
@@ -49,10 +51,18 @@ module OmniAuth
         return failure if failure.is_a?(Array)
 
         super
+      rescue SafeOutboundUrl::Error => e
+        fail!(:invalid_credentials, e)
       end
 
+      # The token exchange and verify_credentials go through this client, so its
+      # connection is pinned to the address SafeOutboundUrl checked.
       def client
-        ::OAuth2::Client.new(client_id, client_secret, deep_symbolize(client_options))
+        target = SafeOutboundUrl.resolve!("#{mastodon_site}/")
+        ::OAuth2::Client.new(client_id, client_secret, deep_symbolize(client_options)) do |builder|
+          builder.request :url_encoded
+          SafeHttp.pinned_adapter(builder, target)
+        end
       end
 
       def client_options
@@ -105,7 +115,7 @@ module OmniAuth
         failure = refuse_unsafe_instance!
         return failure if failure.is_a?(Array)
 
-        response = Faraday.post("#{mastodon_site}/api/v1/apps") do |req|
+        response = SafeHttp.pinned_connection("#{mastodon_site}/").post('/api/v1/apps') do |req|
           req.headers['Content-Type'] = 'application/json'
           req.body = {
             client_name: Rails.application.class.module_parent_name,

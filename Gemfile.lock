@@ -566,6 +566,7 @@ PLATFORMS
 
 DEPENDENCIES
   acts_as_tree
+  addressable
   bootsnap
   bundler-audit
   byebug

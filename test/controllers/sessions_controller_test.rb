@@ -109,6 +109,45 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal I18n.t('devise.failure.rate_limited', locale: :ja), flash[:alert]
   end
 
+  def test_successful_sign_ins_from_one_ip_are_not_rate_limited
+    (AuthRateLimit::LIMIT + 2).times do
+      post user_session_path, params: { user: { email: user.email, password: 'testtest' } }
+      assert_redirected_to root_path
+      delete destroy_user_session_path
+    end
+  end
+
+  def test_failures_for_one_email_do_not_block_another_email_from_the_same_ip
+    AuthRateLimit::LIMIT.times do
+      post user_session_path, params: { user: { email: 'nobody@example.com', password: 'wrong' } }
+    end
+
+    post user_session_path, params: { user: { email: user.email, password: 'testtest' } }
+    assert_redirected_to root_path
+  end
+
+  def test_failures_for_one_email_are_limited_across_ips
+    AuthRateLimit::LIMIT.times do |i|
+      post user_session_path, params: { user: { email: user.email, password: 'wrong' } },
+                              headers: { 'REMOTE_ADDR' => "203.0.113.#{i + 1}" }
+    end
+
+    post user_session_path, params: { user: { email: user.email, password: 'testtest' } },
+                            headers: { 'REMOTE_ADDR' => '203.0.113.200' }
+    assert_redirected_to new_user_session_path
+    assert_equal I18n.t('devise.failure.rate_limited', locale: :ja), flash[:alert]
+  end
+
+  def test_failures_from_one_ip_across_many_emails_are_limited
+    AuthRateLimit::IP_LIMIT.times do |i|
+      post user_session_path, params: { user: { email: "nobody#{i}@example.com", password: 'wrong' } }
+    end
+
+    post user_session_path, params: { user: { email: user.email, password: 'testtest' } }
+    assert_redirected_to new_user_session_path
+    assert_equal I18n.t('devise.failure.rate_limited', locale: :ja), flash[:alert]
+  end
+
   def test_サインイン画面は保存済みテーマを読みサーバーはテーマクラスを描画しない
     get new_user_session_path
     assert_response :success

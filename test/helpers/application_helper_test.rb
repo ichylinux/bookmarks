@@ -79,4 +79,15 @@ class ApplicationHelperTest < ActionView::TestCase
     assert_includes css, "#bookmark_gadget"
     assert_includes css, "opacity: 1"
   end
+
+  test "http_href keeps http URLs with Japanese characters" do
+    url = 'https://ja.wikipedia.org/wiki/日本'
+    assert_equal url, http_href(url)
+  end
+
+  test "http_href refuses javascript URLs, including control-character tricks" do
+    ['javascript:alert(1)', "java\tscript:alert(1)", "\u0001javascript:alert(1)", "javascript:alert('日本')"].each do |url|
+      assert_nil http_href(url), url.inspect
+    end
+  end
 end

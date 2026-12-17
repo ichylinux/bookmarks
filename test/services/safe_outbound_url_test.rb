@@ -73,4 +73,57 @@ class SafeOutboundUrlTest < ActiveSupport::TestCase
     assert_raises(SafeOutboundUrl::Error) { SafeHttp.get('http://1.1.1.1/start') }
     assert_not_requested :get, 'http://127.0.0.1/secret'
   end
+
+  def test_refuses_site_local_and_ipv4_translated_ipv6
+    assert_raises(SafeOutboundUrl::Error) { SafeOutboundUrl.parse!('http://[fec0::1]/') }
+    assert_raises(SafeOutboundUrl::Error) { SafeOutboundUrl.parse!('http://[::ffff:0:7f00:1]/') }
+    assert_raises(SafeOutboundUrl::Error) { SafeOutboundUrl.parse!('http://[::7f00:1]/') }
+  end
+
+  def test_accepts_a_url_with_japanese_characters
+    uri = SafeOutboundUrl.parse!('https://news.google.com/rss/search?q=東京&hl=ja', resolver: public_resolver)
+
+    assert_equal 'news.google.com', uri.host
+    assert_equal 'q=%E6%9D%B1%E4%BA%AC&hl=ja', uri.query
+  end
+
+  def test_resolve_returns_the_checked_address_for_pinning
+    target = SafeOutboundUrl.resolve!('https://example.com/', resolver: public_resolver)
+
+    assert_equal '1.1.1.1', target.ip
+  end
+
+  def test_pinned_adapter_connects_to_the_checked_address_not_a_fresh_lookup
+    target = SafeOutboundUrl::Target.new(URI('https://example.com/'), '1.1.1.1')
+    builder = Struct.new(:configure) do
+      def adapter(_name, &block)
+        self.configure = block
+      end
+    end.new
+
+    SafeHttp.pinned_adapter(builder, target)
+    http = Net::HTTP.new('example.com', 443)
+    builder.configure.call(http)
+
+    assert_equal '1.1.1.1', http.ipaddr
+    assert_equal 'example.com', http.address
+  end
+
+  def test_fetches_a_url_with_japanese_characters
+    WebMock.stub_request(:get, 'https://example.com/wiki/%E6%97%A5%E6%9C%AC')
+           .to_return(status: 200, body: '<title>ok</title>')
+
+    response = SafeHttp.get('https://example.com/wiki/日本', resolver: public_resolver)
+    assert_equal '<title>ok</title>', response.body
+  end
+
+  private
+
+  def public_resolver
+    Class.new do
+      def self.getaddresses(_host)
+        ['1.1.1.1']
+      end
+    end
+  end
 end
