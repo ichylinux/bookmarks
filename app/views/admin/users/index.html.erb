@@ -1,5 +1,16 @@
 <section class="admin-users" aria-labelledby="admin-users-heading">
-  <h1 id="admin-users-heading"><%= t('.title') %></h1>
+  <h1 id="admin-users-heading">
+    <%= @filter == Admin::UsersController::INACTIVE_SIGN_IN_FILTER ? t('.title_inactive_sign_in') : t('.title') %>
+  </h1>
+  <nav class="admin-users__filters" aria-label="<%= t('.filters_aria') %>">
+    <% inactive_filter = Admin::UsersController::INACTIVE_SIGN_IN_FILTER %>
+    <%= link_to t('.filter_all'),
+                admin_users_path,
+                class: "admin-users__filter-link#{' admin-users__filter-link--active' if @filter.blank?}" %>
+    <%= link_to t('.filter_inactive_sign_in'),
+                admin_users_path(filter: inactive_filter),
+                class: "admin-users__filter-link#{' admin-users__filter-link--active' if @filter == inactive_filter}" %>
+  </nav>
   <div class="admin-users__table-scroll">
     <table class="admin-users__table">
       <thead>
