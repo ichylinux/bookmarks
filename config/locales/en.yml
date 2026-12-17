@@ -258,7 +258,7 @@ en:
     saved: Preferences saved.
     mastodon_handle:
       placeholder: user@mastodon.social
-      help: Links your existing account to Mastodon. You can sign in with this handle during OAuth.
+      help: Your Mastodon handle. It is not used to sign in.
     index:
       theme_options:
         modern: Modern
@@ -743,6 +743,7 @@ en:
             invalid: Enter a valid instance domain (e.g. mastodon.social).
     failure:
       deleted_account: This account has been deleted.
+      rate_limited: Too many attempts. Wait a few minutes and try again.
     sessions:
       invalid: "Invalid %{authentication_keys} or password."
       signed_in: Welcome back. You can pick up right where you left off.

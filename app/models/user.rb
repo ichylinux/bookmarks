@@ -63,8 +63,7 @@ class User < ApplicationRecord
       uid = access_token.uid.to_s
       expires_at = creds['expires_at'] ? Time.at(creds['expires_at'].to_i) : nil
 
-      user = find_twitter_oauth_user(uid)
-      user ||= User.active.find_by(email: data['email']) if data['email'].present?
+      user = find_active_oauth_user('twitter2', uid)
       if user
         # OAUTH-01: users.email scope is configured in devise.rb — email arrives here when granted
         attrs = {
@@ -86,50 +85,31 @@ class User < ApplicationRecord
           oauth2_token_expires_at: expires_at,
           x_user_name: data['name'],
           # OAUTH-02: real email stored on create
-          email: data['email'].presence || "dummy_#{SecureRandom.uuid}@example.com",
+          email: email_for_new_oauth_user(data['email']),
           password: Devise.friendly_token[0, 20]
         )
         OauthIdentity.upsert_for!(user: new_user, provider: 'twitter2', uid: uid)
         new_user
       end
-    when :facebook
-      user = User.active.where(email: data['email']).first
-      user ||= User.create!(email: data['email'], password: Devise.friendly_token[0, 20])
-      OauthIdentity.upsert_for!(user: user, provider: 'facebook', uid: access_token.uid.to_s)
-      user
     when :mastodon
       instance = mastodon_oauth_instance(access_token, data)
       account_id = access_token.uid.to_s
       composite_uid = "#{instance}:#{account_id}"
-      username = data['nickname'].to_s.presence
 
-      user = find_mastodon_oauth_user(composite_uid)
+      user = find_active_oauth_user('mastodon', composite_uid)
       if user
         OauthIdentity.upsert_for!(user: user, provider: 'mastodon', uid: composite_uid)
         return user
       end
 
-      if username.present?
-        handle_result = MastodonHandleNormalizer.normalize("#{username}@#{instance}")
-        if handle_result.success?
-          user = User.active.find_by(mastodon_handle: handle_result.handle)
-          if user
-            return link_mastodon_oauth_user!(user, composite_uid)
-          end
-        end
-      end
-
       new_user = User.create!(
-        email: data['email'].presence || "dummy_#{SecureRandom.uuid}@example.com",
+        email: email_for_new_oauth_user(data['email']),
         password: Devise.friendly_token[0, 20]
       )
       OauthIdentity.upsert_for!(user: new_user, provider: 'mastodon', uid: composite_uid)
       new_user
     else
-      user = User.active.where(email: data['email']).first
-      user ||= User.create!(email: data['email'], password: Devise.friendly_token[0, 20])
-      OauthIdentity.upsert_for!(user: user, provider: access_token['provider'], uid: access_token.uid.to_s)
-      user
+      provision_oauth_user(access_token['provider'], access_token.uid, data['email'])
     end
   end
 
@@ -268,27 +248,37 @@ class User < ApplicationRecord
   end
   private_class_method :mastodon_oauth_instance
 
-  def self.find_twitter_oauth_user(uid)
+  def self.find_active_oauth_user(provider, uid)
     User.active
         .joins(:oauth_identities)
-        .find_by(oauth_identities: { provider: 'twitter2', uid: uid })
+        .find_by(oauth_identities: { provider: provider.to_s, uid: uid.to_s })
   end
-  private_class_method :find_twitter_oauth_user
+  private_class_method :find_active_oauth_user
 
-  def self.find_mastodon_oauth_user(composite_uid)
-    User.active
-        .joins(:oauth_identities)
-        .find_by(oauth_identities: { provider: 'mastodon', uid: composite_uid })
-  end
-  private_class_method :find_mastodon_oauth_user
+  def self.email_for_new_oauth_user(email)
+    candidate = email.to_s.strip.presence
+    return "dummy_#{SecureRandom.uuid}@example.com" if candidate.blank? || exists?(email: candidate)
 
-  def self.link_mastodon_oauth_user!(user, composite_uid)
-    OauthIdentity.upsert_for!(user: user, provider: 'mastodon', uid: composite_uid)
-    user
-  rescue OauthIdentity::UidOwnedByAnotherUserError
-    find_mastodon_oauth_user(composite_uid) || raise
+    candidate
   end
-  private_class_method :link_mastodon_oauth_user!
+  private_class_method :email_for_new_oauth_user
+
+  def self.provision_oauth_user(provider, uid, email)
+    uid = uid.to_s
+    user = find_active_oauth_user(provider, uid)
+    if user
+      OauthIdentity.upsert_for!(user: user, provider: provider, uid: uid)
+      return user
+    end
+
+    new_user = User.create!(
+      email: email_for_new_oauth_user(email),
+      password: Devise.friendly_token[0, 20]
+    )
+    OauthIdentity.upsert_for!(user: new_user, provider: provider, uid: uid)
+    new_user
+  end
+  private_class_method :provision_oauth_user
 
   def after_password_reset
     self.password_auth_enabled = true

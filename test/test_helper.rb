@@ -9,6 +9,10 @@ class ActiveSupport::TestCase
   # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
   fixtures :all
 
+  setup do
+    AuthRateLimit.store.clear
+  end
+
   # Add more helper methods to be used by all tests here...
   Dir[File.join(File.dirname(__FILE__), 'support', '*.rb')].each do |f|
     self.class_eval File.read(f)

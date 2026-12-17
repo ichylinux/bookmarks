@@ -39,7 +39,7 @@
                 aria-label="<%= source_label %>" title="<%= source_label %>">
             <%= render 'icons/service', variant: link.source.to_sym %>
           </span>
-          <%= link_to link_title, link.url, **link_opts %>
+          <%= safe_link_to link_title, link.url, **link_opts %>
           <span class="history-meta">
             <% if link.gadget_id.present? %>
               <span class="history-gadget-label"><%= @gadget_titles[link.gadget_id] || t('feed_article_histories.index.gadget_removed') %></span>

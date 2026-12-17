@@ -7,5 +7,5 @@
           gadget_id: gadget_id,
           liked_urls: liked_urls %>
   <% end %>
-  <%= link_to title, url, **link_opts, class: visited_link_class(visited_urls, url) %>
+  <%= safe_link_to title, url, **link_opts, class: visited_link_class(visited_urls, url) %>
 </li>

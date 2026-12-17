@@ -258,7 +258,7 @@ ja:
     saved: 設定を保存しました。
     mastodon_handle:
       placeholder: user@mastodon.social
-      help: 既存アカウントとMastodonを関連付けるためのハンドルです。OAuth認証時にこのハンドルでサインインできます。
+      help: あなたのMastodonハンドルです。サインインの照合には使いません。
     index:
       theme_options:
         modern: モダン
@@ -743,6 +743,7 @@ ja:
             invalid: "有効なインスタンスのドメインを入力してください（例: mastodon.social）。"
     failure:
       deleted_account: このアカウントは削除されています。
+      rate_limited: 試行回数が多すぎます。しばらくしてからやり直してください。
     sessions:
       invalid: "%{authentication_keys}またはパスワードが違います。"
       signed_in: おかえりなさい。すぐに続きから始められます。

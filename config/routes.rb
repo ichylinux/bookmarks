@@ -3,7 +3,8 @@ Rails.application.routes.draw do
   unless ARGV.first =~ /^dad:setup(:.+)?/
     devise_for :users, controllers: {
       omniauth_callbacks: 'users/omniauth_callbacks',
-      sessions: 'users/sessions'
+      sessions: 'users/sessions',
+      registrations: 'users/registrations'
     }
 
     get  'users/two_factor_authentication', to: 'users/two_factor_authentication#show', as: :users_two_factor_authentication

@@ -15,7 +15,7 @@
           <tr>
             <td>
               <% link_opts = current_user.preference.open_links_in_new_tab? ? { target: '_blank', rel: 'noopener noreferrer' } : {} %>
-              <%= link_to bookmarklet.title, bookmarklet.url, **link_opts %>
+              <%= safe_link_to bookmarklet.title, bookmarklet.url, **link_opts %>
             </td>
             <td><div class="feed_url"><%= bookmarklet.url %></div></td>
             <td class="feeds-action">

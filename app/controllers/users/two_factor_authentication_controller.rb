@@ -1,5 +1,8 @@
 class Users::TwoFactorAuthenticationController < ApplicationController
   skip_before_action :authenticate_user!
+  rate_limit to: AuthRateLimit::LIMIT, within: AuthRateLimit::WINDOW, only: :verify,
+             store: AuthRateLimit.store, name: 'otp',
+             with: -> { redirect_to users_two_factor_authentication_path, alert: I18n.t('devise.failure.rate_limited') }
 
   def show
     unless session[:otp_user_id]

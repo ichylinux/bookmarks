@@ -40,7 +40,7 @@
           <% if b.folder? %>
             <%= link_to b.title, bookmarks_path(parent_id: b.id), class: 'folder-link' %>
           <% else %>
-            <%= link_to b.title, b.url, target: '_blank' %>
+            <%= safe_link_to b.title, b.url, target: '_blank' %>
           <% end %>
         </td>
         <td>

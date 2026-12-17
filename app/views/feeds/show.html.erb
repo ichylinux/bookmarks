@@ -11,7 +11,7 @@
           aria: { label: t('welcome.feed_gadget.settings_link_aria_label') },
           data: { dialog: dialog_id }
         ) do %>
-    <%= link_to @feed.title, @feed.url, link_opts %>
+    <%= safe_link_to @feed.title, @feed.url, link_opts %>
   <% end %>
   <ol>
     <% @feed.entries.each do |e| %>

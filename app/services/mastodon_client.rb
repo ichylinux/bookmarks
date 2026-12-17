@@ -13,6 +13,7 @@ class MastodonClient
   # Returns { success: true, items: [{ text:, url: }, ...] }
   # or { success: false, error: :timeout | :network | :not_found | :api_error | :parse_error }
   def fetch_recent_status_previews(username:, limit:)
+    SafeOutboundUrl.parse!("https://#{@instance_host}/") unless @forced_connection
     conn = build_connection
     acct = "#{username}@#{@instance_host}"
     lookup = conn.get('/api/v1/accounts/lookup', { acct: acct })
@@ -40,7 +41,7 @@ class MastodonClient
     { success: true, items: items }
   rescue Faraday::TimeoutError, Faraday::ConnectionFailed
     { success: false, error: :timeout }
-  rescue Faraday::Error
+  rescue Faraday::Error, SafeOutboundUrl::Error
     { success: false, error: :network }
   rescue JSON::ParserError
     { success: false, error: :parse_error }

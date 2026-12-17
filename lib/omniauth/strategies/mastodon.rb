@@ -83,6 +83,13 @@ module OmniAuth
       def register_application!
         return if oauth_credentials_cached_for_current_instance?
 
+        begin
+          SafeOutboundUrl.parse!("#{mastodon_site}/")
+        rescue SafeOutboundUrl::Error => e
+          fail!(:invalid_credentials, e)
+          return
+        end
+
         response = Faraday.post("#{mastodon_site}/api/v1/apps") do |req|
           req.headers['Content-Type'] = 'application/json'
           req.body = {

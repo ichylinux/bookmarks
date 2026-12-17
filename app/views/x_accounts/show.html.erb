@@ -10,7 +10,7 @@
           aria: { label: t('welcome.x_gadget.settings_link_aria_label') },
           data: { dialog: dialog_id }
         ) do %>
-    <%= link_to @x_account.title, @x_account.profile_url, link_opts %>
+    <%= safe_link_to @x_account.title, @x_account.profile_url, link_opts %>
   <% end %>
   <% if @x_error %>
     <ol>

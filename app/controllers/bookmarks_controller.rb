@@ -85,15 +85,8 @@ class BookmarksController < ApplicationController
   def fetch_title
     raw_url = params[:url].to_s.strip
     raise ArgumentError, 'blank url' if raw_url.blank?
-    url = safe_fetch_title_url!(raw_url)
 
-    conn = Faraday.new do |f|
-      f.options.timeout      = 5
-      f.options.open_timeout = 5
-      f.response :follow_redirects
-    end
-
-    response = conn.get(url)
+    response = SafeHttp.get(raw_url)
     title = Nokogiri::HTML(response.body).at('title')&.text&.strip
     raise 'no title' if title.blank?
 
@@ -103,16 +96,6 @@ class BookmarksController < ApplicationController
   end
 
   private
-
-  def safe_fetch_title_url!(raw_url)
-    uri = URI.parse(raw_url)
-    raise ArgumentError, 'invalid url' unless uri.is_a?(URI::HTTP) || uri.is_a?(URI::HTTPS)
-    raise ArgumentError, 'invalid host' if uri.host.blank?
-
-    uri.to_s
-  rescue URI::InvalidURIError
-    raise ArgumentError, 'invalid url'
-  end
 
   def preload_bookmark
     @bookmark = Bookmark.find(params[:id])

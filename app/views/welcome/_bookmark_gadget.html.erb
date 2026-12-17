@@ -23,15 +23,15 @@
           <span class="folder-name"><%= item.title %></span>
         </div>
         <ol class="bookmark-list folder-bookmarks" id="folder-<%= item.id %>" style="display: none;">
-          <% item.children.where(deleted: false).order(:title).each do |bookmark| %>
-            <li><%= link_to bookmark.title, bookmark.url, bookmark_link_html_options %></li>
+          <% item.children.where(user_id: item.user_id, deleted: false).order(:title).each do |bookmark| %>
+            <li><%= safe_link_to bookmark.title, bookmark.url, bookmark_link_html_options %></li>
           <% end %>
         </ol>
       <% end %>
       <% if root_bookmarks.any? %>
         <ol class="bookmark-list root-bookmarks">
           <% root_bookmarks.each do |bookmark| %>
-            <li><%= link_to bookmark.title, bookmark.url, bookmark_link_html_options %></li>
+            <li><%= safe_link_to bookmark.title, bookmark.url, bookmark_link_html_options %></li>
           <% end %>
         </ol>
       <% end %>

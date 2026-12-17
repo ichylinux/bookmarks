@@ -28,6 +28,11 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
   def handle_callback(kind)
     @user = User.from_omniauth(request.env["omniauth.auth"])
     clear_mastodon_oauth_session!
+    if @user.two_factor_enabled?
+      session[:otp_user_id] = @user.id
+      redirect_to users_two_factor_authentication_path
+      return
+    end
     sign_in_and_redirect @user, event: :authentication
   rescue ActiveRecord::RecordInvalid => e
     @user = e.record
