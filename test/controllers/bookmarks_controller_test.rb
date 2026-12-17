@@ -285,6 +285,48 @@ class BookmarksControllerTest < ActionDispatch::IntegrationTest
     assert_select 'a.breadcrumbs-link[href=?]', bookmarks_path
   end
 
+  def test_gadget_hides_a_bookmark_filed_under_another_users_folder
+    owner = user
+    other = users(:two)
+    sign_in owner
+    folder = Bookmark.create!(user_id: owner.id, title: 'Owner folder', url: nil, deleted: false)
+    planted = Bookmark.create!(user_id: other.id, title: 'Planted link', url: 'https://evil.example/p', deleted: false)
+    planted.update_columns(parent_id: folder.id)
+
+    get gadget_bookmarks_path
+
+    assert_response :success
+    assert_select 'a', text: 'Planted link', count: 0
+  end
+
+  def test_show_hides_another_users_parent_title
+    owner = user
+    other = users(:two)
+    secret = Bookmark.create!(user_id: other.id, title: 'Secret folder', url: nil, deleted: false)
+    mine = Bookmark.create!(user_id: owner.id, title: 'Mine', url: 'https://example.com/mine', deleted: false)
+    mine.update_columns(parent_id: secret.id)
+    sign_in owner
+
+    get bookmark_path(mine)
+
+    assert_response :success
+    assert_select 'a', text: 'Secret folder', count: 0
+  end
+
+  def test_fetch_title_does_not_request_loopback
+    sign_in user
+    WebMock.stub_request(:get, %r{\Ahttp://127\.0\.0\.1}).to_return(
+      status: 200,
+      body: '<html><title>secret</title></html>'
+    )
+
+    get fetch_title_bookmarks_path, params: { url: 'http://127.0.0.1/latest' }
+
+    assert_response :ok
+    assert_equal '', response.body
+    assert_not_requested :get, %r{\Ahttp://127\.0\.0\.1}
+  end
+
   def test_fetch_titleがfaraday経由でtitleを返す
     sign_in user
     fake_response = Struct.new(:body).new('<html><head><title>Example Title</title></head><body></body></html>')

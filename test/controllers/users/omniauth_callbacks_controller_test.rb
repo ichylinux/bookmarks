@@ -20,10 +20,13 @@ class Users::OmniauthCallbacksControllerTest < ActionDispatch::IntegrationTest
       'uid' => 'fb-controller-uid',
       'info' => { 'email' => u.email, 'name' => 'FB User' }
     )
-    get '/users/auth/facebook/callback'
+    assert_difference 'User.count', 1 do
+      get '/users/auth/facebook/callback'
+    end
     assert_response :redirect
     assert_nil flash[:alert]
-    assert_equal u.id, session["warden.user.user.key"]&.first&.first
+    signed_in_id = session["warden.user.user.key"]&.first&.first
+    assert_not_equal u.id, signed_in_id
   end
 
   def test_mastodon_callback_signs_in_new_user
@@ -53,14 +56,12 @@ class Users::OmniauthCallbacksControllerTest < ActionDispatch::IntegrationTest
       'info' => { 'name' => 'Alice', 'nickname' => 'alice', 'instance' => 'mastodon.social' }
     )
 
-    assert_no_difference 'User.count' do
+    assert_difference 'User.count', 1 do
       get '/users/auth/mastodon/callback'
     end
 
     assert_response :redirect
-    follow_redirect!
-    assert_equal existing.id, session["warden.user.user.key"]&.first&.first
-    assert_equal 'mastodon.social:54321', OauthIdentity.find_by(user: existing, provider: 'mastodon').uid
+    assert_nil OauthIdentity.find_by(user: existing, provider: 'mastodon')
   end
 
   def test_mastodon_callback_uses_extra_instance_when_info_instance_missing
@@ -74,12 +75,11 @@ class Users::OmniauthCallbacksControllerTest < ActionDispatch::IntegrationTest
       'extra' => { 'instance' => 'ruby.social' }
     )
 
-    assert_no_difference 'User.count' do
+    assert_difference 'User.count', 1 do
       get '/users/auth/mastodon/callback'
     end
 
-    assert_equal existing.id, session["warden.user.user.key"]&.first&.first
-    assert_equal 'ruby.social:77777', OauthIdentity.find_by(user: existing, provider: 'mastodon').uid
+    assert_nil OauthIdentity.find_by(user: existing, provider: 'mastodon')
   end
 
   def test_facebook_callback_redirects_to_registration_when_create_fails
@@ -91,8 +91,30 @@ class Users::OmniauthCallbacksControllerTest < ActionDispatch::IntegrationTest
       'uid' => 'fb-fail-uid',
       'info' => { 'email' => u.email, 'name' => 'FB User' }
     )
+    assert_difference 'User.count', 1 do
+      get '/users/auth/facebook/callback'
+    end
+    created = OauthIdentity.find_by(provider: 'facebook', uid: 'fb-fail-uid')&.user
+    assert_not_nil created
+    assert_not_equal u.id, created.id
+    assert_not created.deleted?
+  end
+
+  def test_oauth_callback_stops_for_otp_when_two_factor_is_enabled
+    u = users(:one)
+    u.enable_two_factor!
+    OauthIdentity.create!(user: u, provider: 'facebook', uid: 'fb-2fa')
+    OmniAuth.config.mock_auth[:facebook] = OmniAuth::AuthHash.new(
+      'provider' => 'facebook',
+      'uid' => 'fb-2fa',
+      'info' => { 'email' => 'someone-else@example.com', 'name' => 'FB' }
+    )
+
     get '/users/auth/facebook/callback'
-    assert_redirected_to new_user_registration_url
+
+    assert_redirected_to users_two_factor_authentication_path
+    assert_nil session['warden.user.user.key']
+    assert_equal u.id, session[:otp_user_id]
   end
 
 end

@@ -1,6 +1,18 @@
 require 'test_helper'
 
 class RegistrationsControllerTest < ActionDispatch::IntegrationTest
+  def test_devise_registration_destroy_does_not_hard_delete
+    account = users(:one)
+    sign_in account
+
+    assert_no_difference 'User.count' do
+      delete user_registration_path
+    end
+
+    assert_redirected_to new_account_deletion_path
+    assert_not account.reload.deleted?
+  end
+
   def test_新規登録ページが日本語で補助文言を表示する
     get new_user_registration_path
     assert_response :success

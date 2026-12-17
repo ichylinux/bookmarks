@@ -121,12 +121,12 @@ class OauthIdentityTest < ActiveSupport::TestCase
       'info' => { 'name' => 'Alice', 'nickname' => 'alice', 'instance' => 'mastodon.social' }
     )
 
-    assert_no_difference 'User.count' do
+    result = nil
+    assert_difference 'User.count', 1 do
       result = User.from_omniauth(auth)
-      assert_equal existing.id, result.id
     end
-    identity = OauthIdentity.find_by(user: existing, provider: 'mastodon')
-    assert_equal 'mastodon.social:54321', identity.uid
+    assert_not_equal existing.id, result.id
+    assert_nil OauthIdentity.find_by(user: existing, provider: 'mastodon')
   end
 
   def test_mastodon_from_omniauth_rejects_handle_squatting_on_instance_mismatch

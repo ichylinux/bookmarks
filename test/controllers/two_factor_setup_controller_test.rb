@@ -49,6 +49,12 @@ class TwoFactorSetupControllerTest < ActionDispatch::IntegrationTest
     old_secret = user.otp_secret
 
     delete users_two_factor_setup_path
+    assert_response :unprocessable_entity
+    assert user.reload.two_factor_enabled?
+    assert_equal old_secret, user.reload.otp_secret
+
+    totp = ROTP::TOTP.new(user.otp_secret)
+    delete users_two_factor_setup_path, params: { otp_attempt: totp.now }
     assert_redirected_to users_two_factor_setup_path
     assert_not user.reload.two_factor_enabled?
     assert_not_equal old_secret, user.reload.otp_secret
