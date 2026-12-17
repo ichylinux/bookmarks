@@ -10,6 +10,11 @@ module Login
     end
     
     visit '/users/sign_in'
+    unless has_field?('user[email]', wait: 3)
+      # A late response from the previous scenario restored its session cookie.
+      Capybara.reset_sessions!
+      visit '/users/sign_in'
+    end
 
     fill_in 'user[email]', with: user.email
     fill_in 'user[password]', with: 'testtest'

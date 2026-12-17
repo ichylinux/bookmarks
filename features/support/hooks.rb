@@ -1,8 +1,16 @@
 Before do |scenario|
   # Ensure browser/session artifacts never leak across scenarios.
+  # Leave the page first: a gadget request still in flight from the previous
+  # scenario could otherwise answer after the cookies are cleared and put the
+  # old session cookie back, so the next sign-in page redirects to the top.
+  page.driver.browser.navigate.to('about:blank') if Capybara.current_driver != :rack_test
   Capybara.reset_sessions!
   instance_variable_set(:@_current_user, nil)
   instance_variable_set(:@_preferences_reset_for, nil)
+
+  # Every scenario signs in from 127.0.0.1; reset the auth rate-limit counters
+  # so earlier scenarios never push later sign-ins over the limit.
+  AuthRateLimit.store.clear
 
   MastodonAccount.delete_all
   XAccount.delete_all
