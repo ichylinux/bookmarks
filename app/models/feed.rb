@@ -1,5 +1,3 @@
-require 'daddy/http_client'
-
 module FeedConst
   DEFAULT_DISPLAY_COUNT = 5
 end
@@ -65,10 +63,8 @@ class Feed < ApplicationRecord
   end
 
   def retrieve_feed
-    client = Daddy::HttpClient.new(base_url, follow_redirects: true)
-    xml = client.get(request_path, request_params)
-
-    Feedjira.parse(xml)
+    response = SafeHttp.get(feed_url)
+    Feedjira.parse(response.body)
   end
 
   def raw_feed_icon_url_from_parser
@@ -113,30 +109,4 @@ class Feed < ApplicationRecord
     uri = URI.parse(u)
     %w[http https].include?(uri.scheme&.downcase)
   end
-
-  def base_url
-    split = self.feed_url.split('/')
-    url = split[0] + '//' + split[2]
-  end
-
-  def request_path
-    split = self.feed_url.split('/')
-    split = ('/' + split[3..-1].join('/')).split('?')
-    split[0]
-  end
-
-  def request_params
-    split = self.feed_url.split('/')
-    split = ('/' + split[3..-1].join('/')).split('?')
-
-    ret = {}
-
-    split[1].split('&').each do |query|
-      key_value = query.split('=')
-      ret[key_value[0]] = key_value[1]
-    end if split[1]
-    
-    ret
-  end
-
 end

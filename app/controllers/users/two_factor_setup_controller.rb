@@ -21,6 +21,12 @@ class Users::TwoFactorSetupController < ApplicationController
   end
 
   def disable
+    unless current_user.validate_and_consume_otp!(params[:otp_attempt])
+      flash.now[:alert] = t('two_factor.invalid_code')
+      render :enabled, status: :unprocessable_entity
+      return
+    end
+
     current_user.disable_two_factor!
     redirect_to users_two_factor_setup_path, notice: t('two_factor.disabled')
   end

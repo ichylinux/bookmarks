@@ -2,6 +2,22 @@ require 'test_helper'
 
 class FeedTest < ActiveSupport::TestCase
 
+  def test_loopback_feed_url_is_not_fetched
+    WebMock.stub_request(:get, 'http://127.0.0.1/feed.xml').to_return(
+      status: 200,
+      body: '<?xml version="1.0"?><rss version="2.0"><channel><title>Secret</title></channel></rss>'
+    )
+    feed = Feed.new(
+      user_id: users(:one).id,
+      title: 't',
+      feed_url: 'http://127.0.0.1/feed.xml',
+      display_count: 5
+    )
+
+    assert_not feed.feed?
+    assert_not_requested :get, 'http://127.0.0.1/feed.xml'
+  end
+
   def test_他人のフィードは参照できない
     assert user = User.find(2)
     assert feed = Feed.where('user_id <> ?', user).first

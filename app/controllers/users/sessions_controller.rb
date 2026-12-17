@@ -1,4 +1,8 @@
 class Users::SessionsController < Devise::SessionsController
+  rate_limit to: AuthRateLimit::LIMIT, within: AuthRateLimit::WINDOW, only: :create,
+             store: AuthRateLimit.store, name: 'session',
+             with: -> { redirect_to new_user_session_path, alert: I18n.t('devise.failure.rate_limited') }
+
   def create
     user = User.find_by(email: sign_in_params[:email])
 

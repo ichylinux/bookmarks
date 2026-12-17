@@ -97,6 +97,18 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'input#mastodon_instance[name=instance]'
   end
 
+  def test_login_attempts_are_rate_limited
+    AuthRateLimit.store.clear
+    10.times do
+      post user_session_path, params: { user: { email: 'nobody@example.com', password: 'wrong' } }
+      assert_redirected_to new_user_session_path
+    end
+
+    post user_session_path, params: { user: { email: 'nobody@example.com', password: 'wrong' } }
+    assert_redirected_to new_user_session_path
+    assert_equal I18n.t('devise.failure.rate_limited', locale: :ja), flash[:alert]
+  end
+
   def test_サインイン画面は保存済みテーマを読みサーバーはテーマクラスを描画しない
     get new_user_session_path
     assert_response :success

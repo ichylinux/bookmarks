@@ -27,15 +27,27 @@ module OmniAuth
       end
 
       def request_phase
-        validate_mastodon_instance!
+        failure = validate_mastodon_instance!
+        return failure if failure.is_a?(Array)
+
         @mastodon_instance_hostname = session[:mastodon_instance]
-        register_application!
+        failure = refuse_unsafe_instance!
+        return failure if failure.is_a?(Array)
+
+        registration = register_application!
+        return registration if registration.is_a?(Array)
+
         super
       end
 
       def callback_phase
-        validate_mastodon_instance!
+        failure = validate_mastodon_instance!
+        return failure if failure.is_a?(Array)
+
         @mastodon_instance_hostname = session[:mastodon_instance]
+        failure = refuse_unsafe_instance!
+        return failure if failure.is_a?(Array)
+
         super
       end
 
@@ -74,6 +86,13 @@ module OmniAuth
         @mastodon_instance_hostname.presence || session[:mastodon_instance].presence
       end
 
+      def refuse_unsafe_instance!
+        SafeOutboundUrl.parse!("#{mastodon_site}/")
+        nil
+      rescue SafeOutboundUrl::Error => e
+        fail!(:invalid_credentials, e)
+      end
+
       def validate_mastodon_instance!
         return if mastodon_instance_hostname.present?
 
@@ -82,6 +101,9 @@ module OmniAuth
 
       def register_application!
         return if oauth_credentials_cached_for_current_instance?
+
+        failure = refuse_unsafe_instance!
+        return failure if failure.is_a?(Array)
 
         response = Faraday.post("#{mastodon_site}/api/v1/apps") do |req|
           req.headers['Content-Type'] = 'application/json'
@@ -94,10 +116,12 @@ module OmniAuth
 
         unless response.success?
           body_snippet = response.body.to_s[0, 200]
-          fail!(:invalid_credentials, StandardError.new("App registration failed (#{response.status}): #{body_snippet}"))
+          return fail!(:invalid_credentials, StandardError.new("App registration failed (#{response.status}): #{body_snippet}"))
         end
 
         data = parse_registration_response!(response.body)
+        return data if data.is_a?(Array)
+
         session[:mastodon_oauth_client_id] = data['client_id']
         session[:mastodon_oauth_client_secret] = data['client_secret']
         session[:mastodon_oauth_instance] = session[:mastodon_instance]
@@ -112,7 +136,7 @@ module OmniAuth
       def parse_registration_response!(body)
         data = JSON.parse(body)
         if data['client_id'].blank? || data['client_secret'].blank?
-          fail!(:invalid_credentials, StandardError.new('App registration response missing client_id or client_secret'))
+          return fail!(:invalid_credentials, StandardError.new('App registration response missing client_id or client_secret'))
         end
         data
       rescue JSON::ParserError => e

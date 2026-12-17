@@ -10,7 +10,7 @@
           aria: { label: t('welcome.mastodon_gadget.settings_link_aria_label') },
           data: { dialog: dialog_id }
         ) do %>
-    <%= link_to @mastodon_account.title, @mastodon_account.profile_url, link_opts %>
+    <%= safe_link_to @mastodon_account.title, @mastodon_account.profile_url, link_opts %>
   <% end %>
   <% if @mastodon_error %>
     <ol>

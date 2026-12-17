@@ -14,7 +14,7 @@
       <td><%= @bookmark.url %></td>
     </tr>
   <% end %>
-  <% if @bookmark.parent %>
+  <% if @bookmark.parent && @bookmark.parent.user_id == @bookmark.user_id && !@bookmark.parent.deleted? %>
     <tr>
       <th><%= t('.parent_folder') %></th>
       <td><%= link_to @bookmark.parent.title, bookmarks_path(parent_id: @bookmark.parent.id) %></td>

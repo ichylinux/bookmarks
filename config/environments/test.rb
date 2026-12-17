@@ -54,4 +54,9 @@ Rails.application.configure do
   # Allow reading unencrypted otp_secret from fixtures
   config.active_record.encryption.support_unencrypted_data = true
 
+  # Fixture hosts such as slashdot.jp do not resolve in this sandbox.
+  # WebMock still answers the HTTP call. Production leaves this false.
+  config.after_initialize do
+    SafeOutboundUrl.allow_unresolved = true
+  end
 end
