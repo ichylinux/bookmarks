@@ -1,5 +1,6 @@
 class User < ApplicationRecord
   PURGE_AFTER_DAYS = 90
+  INACTIVE_SIGN_IN_DAYS = 90
 
   class NotPurgeableError < StandardError; end
   class LastAuthMethodError < StandardError; end
@@ -29,6 +30,9 @@ class User < ApplicationRecord
     where(deleted: true)
       .where.not(deleted_at: nil)
       .where('deleted_at <= ?', PURGE_AFTER_DAYS.days.ago)
+  }
+  scope :inactive_sign_in, lambda { |days = INACTIVE_SIGN_IN_DAYS|
+    where('last_sign_in_at IS NULL OR last_sign_in_at < ?', days.days.ago)
   }
 
   has_many :oauth_identities

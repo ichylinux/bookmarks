@@ -288,4 +288,22 @@ class UserTest < ActiveSupport::TestCase
       stale.update!(x_user_name: 'updated-twice')
     end
   end
+
+  def test_inactive_sign_in_includes_never_signed_in_and_stale_sign_in
+    never = User.create!(email: 'inactive-never@example.com', password: Devise.friendly_token[0, 20])
+    stale = User.create!(email: 'inactive-stale@example.com', password: Devise.friendly_token[0, 20])
+    recent = User.create!(email: 'inactive-recent@example.com', password: Devise.friendly_token[0, 20])
+    begin
+      stale.update_columns(last_sign_in_at: 91.days.ago)
+      recent.update_columns(last_sign_in_at: 10.days.ago)
+
+      ids = User.inactive_sign_in(User::INACTIVE_SIGN_IN_DAYS).where(email: [never.email, stale.email, recent.email]).pluck(:id)
+
+      assert_includes ids, never.id
+      assert_includes ids, stale.id
+      assert_not_includes ids, recent.id
+    ensure
+      [never, stale, recent].each { |u| u.delete if User.exists?(u.id) }
+    end
+  end
 end

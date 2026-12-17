@@ -1,4 +1,17 @@
 .admin-users {
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  &__filter-link--active {
+    font-weight: bold;
+    text-decoration: none;
+    pointer-events: none;
+  }
+
   .pagination {
     margin-top: 1rem;
     text-align: center;
