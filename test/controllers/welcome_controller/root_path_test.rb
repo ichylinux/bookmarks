@@ -73,7 +73,7 @@ class WelcomeController::RootPathTest < ActionDispatch::IntegrationTest
   def test_日本語ロケールで最新changelog見出しが表示される
     get root_path
     assert_response :success
-    assert_includes response.body, '設定画面が用途ごとのカードに分かれ、見やすくなりました'
+    assert_includes response.body, '二段階認証を有効にしている場合、外部アカウントでのサインインでも認証コードが必要になりました'
   end
 
   def test_英語ロケールでchangelog見出しがWhatsNewになる

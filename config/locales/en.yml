@@ -443,6 +443,34 @@ en:
         performance: Performance
         new: New Feature
       entries:
+        - date: "2026-12-17"
+          headline: Sign-in with an external account now asks for your two-factor code
+          tag: ux
+          description: If two-factor authentication is on, signing in with Google or another external account now asks for the code from your authenticator app. Turning two-factor authentication off also requires a code.
+        - date: "2026-12-16"
+          headline: New bookmarklet gadget for saving URLs to read later
+          tag: new
+          description: Turn on "Show bookmarklet" in preferences to add the gadget to your dashboard. Save a URL with the add button in its header, and review or delete saved URLs on the list page in the navigation.
+        - date: "2026-12-09"
+          headline: The task list now shows recently updated tasks first
+          tag: ux
+          description: On the task list page, the most recently updated tasks appear at the top, whichever filter you choose.
+        - date: "2026-12-04"
+          headline: Reading history now opens on your liked items
+          tag: ux
+          description: The reading history page first shows the articles and posts you liked. Switch to "All" to see your full history.
+        - date: "2026-12-03"
+          headline: Your theme now carries over to the sign-in screen
+          tag: ux
+          description: On the same device, the sign-in screen after you sign out matches the theme you chose in preferences.
+        - date: "2026-11-29"
+          headline: Switch preferences sections from a menu on the left
+          tag: ux
+          description: Pick a section from the left menu to show it, so you can reach the setting you want without a long scroll.
+        - date: "2026-11-25"
+          headline: Page through reading history from the top of the list
+          tag: ux
+          description: Page numbers now appear above the list as well as below it, so you can move on without scrolling to the bottom.
         - date: "2026-11-24"
           headline: Change X and Mastodon gadget settings from your dashboard
           tag: new
