@@ -4,9 +4,6 @@ def assert_page_heading(heading)
 end
 
 もし /^ログインしていない状態でトップページを開きます。$/ do
-  # Locale is explicit because Accept-Language follows the host.
-  # A previous signed-in scenario leaves bookmarksHasLoggedIn in localStorage,
-  # and the landing layout then sends a guest to the sign-in page.
   visit '/privacy?locale=ja'
   unless Capybara.current_driver == :rack_test
     page.execute_script(

@@ -4,10 +4,6 @@ end
 
 もし /^仮のメールアドレスのユーザーとして設定画面を開きます。$/ do
   tw = dummy_email_user
-  # User#save rejects a dummy email on update, so the shared sign-in helper
-  # must not submit the preferences form for this user. Persist locale before
-  # the browser session so the page is Japanese. This user also has no portal,
-  # so the sign-in redirect has to land on preferences rather than the dashboard.
   preference = tw.preference
   preference.locale = 'ja'
   preference.theme = 'modern'
