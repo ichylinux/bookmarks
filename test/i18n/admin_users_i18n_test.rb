@@ -5,10 +5,10 @@ require 'test_helper'
 class AdminUsersI18nTest < ActiveSupport::TestCase
   EXPECTED_KEYS = %w[
     admin.users.index.title
-    admin.users.index.title_inactive_sign_in
+    admin.users.index.title_inactive_activity
     admin.users.index.filters_aria
     admin.users.index.filter_all
-    admin.users.index.filter_inactive_sign_in
+    admin.users.index.filter_inactive_activity
     admin.users.index.col_id
     admin.users.index.col_email
     admin.users.index.col_x_user_name

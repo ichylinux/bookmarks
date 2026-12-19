@@ -204,10 +204,10 @@ en:
     users:
       index:
         title: Users
-        title_inactive_sign_in: Users inactive 90+ days
+        title_inactive_activity: Users with no activity in 90+ days
         filters_aria: Filter list
         filter_all: All
-        filter_inactive_sign_in: Inactive 90+ days
+        filter_inactive_activity: No activity 90+ days
         col_id: ID
         col_email: Email
         col_x_user_name: X Username

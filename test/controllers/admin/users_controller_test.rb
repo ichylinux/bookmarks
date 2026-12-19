@@ -164,7 +164,7 @@ module Admin
       assert_select 'nav.pagination', count: 0
     end
 
-    def test_inactive_sign_in_filter_shows_only_stale_or_never_signed_in_users
+    def test_inactive_activity_filter_shows_only_users_without_recent_activity
       sign_in users(:one)
       stale = User.create!(email: "inactive-filter-#{SecureRandom.hex(4)}@example.com",
                            password: Devise.friendly_token[0, 20])
@@ -173,11 +173,18 @@ module Admin
       begin
         users(:one).update_columns(last_sign_in_at: 1.day.ago)
         stale.update_columns(last_sign_in_at: 91.days.ago)
-        recent.update_columns(last_sign_in_at: 1.day.ago)
+        Portal.where(user_id: stale.id).update_all(updated_at: 91.days.ago, created_at: 91.days.ago)
+        recent.update_columns(last_sign_in_at: 91.days.ago)
+        Portal.where(user_id: recent.id).update_all(updated_at: 91.days.ago, created_at: 91.days.ago)
+        VisitedLink.create!(
+          user: recent,
+          url: "https://example.com/#{SecureRandom.hex(4)}",
+          visited_at: 1.day.ago
+        )
 
-        get admin_users_path(filter: Admin::UsersController::INACTIVE_SIGN_IN_FILTER)
+        get admin_users_path(filter: Admin::UsersController::INACTIVE_ACTIVITY_FILTER)
         assert_response :success
-        assert_select 'h1', text: I18n.t('admin.users.index.title_inactive_sign_in', locale: :ja)
+        assert_select 'h1', text: I18n.t('admin.users.index.title_inactive_activity', locale: :ja)
         assert response.body.include?(stale.email)
         assert_not response.body.include?(recent.email)
       ensure

@@ -204,10 +204,10 @@ ja:
     users:
       index:
         title: ユーザー一覧
-        title_inactive_sign_in: 90日以上未ログインのユーザー
+        title_inactive_activity: 90日以上活動なしのユーザー
         filters_aria: 表示の絞り込み
         filter_all: すべて
-        filter_inactive_sign_in: 90日以上未ログイン
+        filter_inactive_activity: 90日以上活動なし
         col_id: ID
         col_email: メールアドレス
         col_x_user_name: X ユーザー名

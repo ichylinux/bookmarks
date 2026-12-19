@@ -17,10 +17,11 @@ end
     password: Devise.friendly_token[0, 20]
   )
   @inactive_admin_user.update_columns(last_sign_in_at: 91.days.ago)
+  Portal.where(user_id: @inactive_admin_user.id).update_all(updated_at: 91.days.ago, created_at: 91.days.ago)
 end
 
-もし /^「90日以上未ログイン」の絞り込みを選択します。$/ do
-  click_link I18n.t('admin.users.index.filter_inactive_sign_in', locale: :ja)
+もし /^「90日以上活動なし」の絞り込みを選択します。$/ do
+  click_link I18n.t('admin.users.index.filter_inactive_activity', locale: :ja)
   capture
 end
 

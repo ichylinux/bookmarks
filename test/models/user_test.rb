@@ -320,21 +320,58 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
-  def test_inactive_sign_in_includes_never_signed_in_and_stale_sign_in
+  EXPECTED_INACTIVE_ACTIVITY_SOURCES = [
+    { table: 'bookmarks', column: 'updated_at' },
+    { table: 'bookmarklets', column: 'updated_at' },
+    { table: 'feeds', column: 'updated_at' },
+    { table: 'notes', column: 'updated_at' },
+    { table: 'todos', column: 'updated_at' },
+    { table: 'visited_links', column: 'visited_at' },
+    { table: 'portals', column: 'updated_at' },
+    { table: 'portal_layouts', column: 'updated_at' },
+    { table: 'mastodon_accounts', column: 'updated_at' },
+    { table: 'x_accounts', column: 'updated_at' },
+    { table: 'preferences', column: 'updated_at' }
+  ].freeze
+
+  def test_inactive_activity_sources_are_fixed
+    assert_equal EXPECTED_INACTIVE_ACTIVITY_SOURCES, User::INACTIVE_ACTIVITY_SOURCES
+  end
+
+  def test_inactive_activity_includes_never_active_and_stale_sign_in
     never = User.create!(email: 'inactive-never@example.com', password: Devise.friendly_token[0, 20])
     stale = User.create!(email: 'inactive-stale@example.com', password: Devise.friendly_token[0, 20])
     recent = User.create!(email: 'inactive-recent@example.com', password: Devise.friendly_token[0, 20])
     begin
       stale.update_columns(last_sign_in_at: 91.days.ago)
       recent.update_columns(last_sign_in_at: 10.days.ago)
+      backdate_portals_for_inactive_activity_test!(never, stale)
 
-      ids = User.inactive_sign_in(User::INACTIVE_SIGN_IN_DAYS).where(email: [never.email, stale.email, recent.email]).pluck(:id)
+      ids = User.inactive_activity(User::INACTIVE_ACTIVITY_DAYS).where(email: [never.email, stale.email, recent.email]).pluck(:id)
 
       assert_includes ids, never.id
       assert_includes ids, stale.id
       assert_not_includes ids, recent.id
     ensure
       [never, stale, recent].each { |u| u.delete if User.exists?(u.id) }
+    end
+  end
+
+  def test_inactive_activity_excludes_user_with_recent_visited_link_despite_stale_sign_in
+    user = User.create!(email: 'inactive-visited@example.com', password: Devise.friendly_token[0, 20])
+    begin
+      user.update_columns(last_sign_in_at: 91.days.ago)
+      VisitedLink.create!(
+        user: user,
+        url: 'https://example.com/stale-sign-in-recent-visit',
+        visited_at: 5.days.ago
+      )
+
+      ids = User.inactive_activity(User::INACTIVE_ACTIVITY_DAYS).where(id: user.id).pluck(:id)
+
+      assert_not_includes ids, user.id
+    ensure
+      user.delete if User.exists?(user.id)
     end
   end
 
@@ -351,5 +388,12 @@ class UserTest < ActiveSupport::TestCase
     assert_nothing_raised { User.from_omniauth(auth) }
     assert_match(/\Adummy_/, u.reload.email)
     assert_equal 't', u.oauth2_token
+  end
+
+  def backdate_portals_for_inactive_activity_test!(*users)
+    stale_time = 91.days.ago
+    users.each do |user|
+      Portal.where(user_id: user.id).update_all(updated_at: stale_time, created_at: stale_time)
+    end
   end
 end

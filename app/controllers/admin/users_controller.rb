@@ -4,11 +4,11 @@ module Admin
   class UsersController < BaseController
     before_action :set_user, only: %i[confirm_purge destroy]
 
-    INACTIVE_SIGN_IN_FILTER = 'inactive_sign_in'
+    INACTIVE_ACTIVITY_FILTER = 'inactive_activity'
 
     def index
       scope = users_index_scope.order(:id)
-      scope = scope.inactive_sign_in(User::INACTIVE_SIGN_IN_DAYS) if inactive_sign_in_filter?
+      scope = scope.inactive_activity(User::INACTIVE_ACTIVITY_DAYS) if inactive_activity_filter?
       page = [params[:page].to_i, 1].max
 
       @filter = params[:filter].presence
@@ -50,8 +50,8 @@ module Admin
       )
     end
 
-    def inactive_sign_in_filter?
-      params[:filter] == INACTIVE_SIGN_IN_FILTER
+    def inactive_activity_filter?
+      params[:filter] == INACTIVE_ACTIVITY_FILTER
     end
   end
 end

@@ -1,6 +1,20 @@
 class User < ApplicationRecord
   PURGE_AFTER_DAYS = 90
-  INACTIVE_SIGN_IN_DAYS = 90
+  INACTIVE_ACTIVITY_DAYS = 90
+
+  INACTIVE_ACTIVITY_SOURCES = [
+    { table: 'bookmarks', column: 'updated_at' },
+    { table: 'bookmarklets', column: 'updated_at' },
+    { table: 'feeds', column: 'updated_at' },
+    { table: 'notes', column: 'updated_at' },
+    { table: 'todos', column: 'updated_at' },
+    { table: 'visited_links', column: 'visited_at' },
+    { table: 'portals', column: 'updated_at' },
+    { table: 'portal_layouts', column: 'updated_at' },
+    { table: 'mastodon_accounts', column: 'updated_at' },
+    { table: 'x_accounts', column: 'updated_at' },
+    { table: 'preferences', column: 'updated_at' }
+  ].freeze
 
   class NotPurgeableError < StandardError; end
   class LastAuthMethodError < StandardError; end
@@ -31,9 +45,21 @@ class User < ApplicationRecord
       .where.not(deleted_at: nil)
       .where('deleted_at <= ?', PURGE_AFTER_DAYS.days.ago)
   }
-  scope :inactive_sign_in, lambda { |days = INACTIVE_SIGN_IN_DAYS|
-    where('last_sign_in_at IS NULL OR last_sign_in_at < ?', days.days.ago)
+  scope :inactive_activity, lambda { |days = INACTIVE_ACTIVITY_DAYS|
+    threshold = days.days.ago
+    where("#{inactive_activity_at_sql} < ?", threshold)
   }
+
+  def self.inactive_activity_at_sql
+    floor = "'1970-01-01 00:00:00'"
+    parts = ["IFNULL(users.last_sign_in_at, #{floor})"]
+    INACTIVE_ACTIVITY_SOURCES.each do |source|
+      table = source[:table]
+      column = source[:column]
+      parts << "IFNULL((SELECT MAX(#{column}) FROM #{table} WHERE #{table}.user_id = users.id), #{floor})"
+    end
+    "GREATEST(#{parts.join(', ')})"
+  end
 
   has_many :oauth_identities
 
