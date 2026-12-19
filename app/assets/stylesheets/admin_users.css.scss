@@ -6,10 +6,14 @@
     margin-bottom: 1rem;
   }
 
-  &__filter-link--active {
-    font-weight: bold;
+  &__filter-link {
     text-decoration: none;
-    pointer-events: none;
+
+    &--active {
+      font-weight: bold;
+      text-decoration: none;
+      pointer-events: none;
+    }
   }
 
   .pagination {
