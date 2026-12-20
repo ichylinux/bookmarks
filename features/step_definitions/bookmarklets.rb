@@ -12,6 +12,38 @@ def click_bookmarklet_gadget_new_link
   page.execute_script('arguments[0].click()', el)
 end
 
+def dispatch_tap_on_element!(element)
+  page.execute_script(<<~JS, element.native)
+    const el = arguments[0];
+    const rect = el.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    function makeTouch() {
+      return new Touch({
+        identifier: 1,
+        target: el,
+        clientX: x,
+        clientY: y,
+        radiusX: 10,
+        radiusY: 10,
+        rotationAngle: 0,
+        force: 1
+      });
+    }
+    function fire(type) {
+      const t = makeTouch();
+      el.dispatchEvent(new TouchEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        touches: type === 'touchend' ? [] : [t],
+        changedTouches: [t]
+      }));
+    }
+    fire('touchstart');
+    fire('touchend');
+  JS
+end
+
 もし /^設定画面で ブックマークレットを表示する にチェックを入れます。$/ do
   sign_in user
   visit '/preferences#gadgets'
@@ -70,9 +102,14 @@ end
 end
 
 もし /^ブックマークレットガジェットで登録した項目を読了します。$/ do
+  resize_browser_window(390, 844)
+  visit root_path
   navigate_to_bookmarklet_gadget_column!
-  entry = find('#bookmarklet_gadget .bookmarklet-gadget-entry', text: @bookmarklet_title, match: :first)
-  page.execute_script('arguments[0].classList.add("bookmarklet-read-visible")', entry.native)
+  entry = find('#bookmarklet_gadget .bookmarklet-gadget-entry', text: @bookmarklet_title,
+                                                               match: :first, visible: :all)
+  dispatch_tap_on_element!(entry)
+  assert entry[:class].split.include?('bookmarklet-read-visible'),
+         'モバイル幅で行タップ後も読了ボタンが表示されていません'
   btn = entry.find('.bookmarklet-mark-read-btn', text: '読了', visible: :all)
   page.execute_script('arguments[0].click()', btn.native)
   assert wait_until { has_no_selector?('#bookmarklet_gadget a', text: @bookmarklet_title, wait: 5) },
