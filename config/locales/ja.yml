@@ -683,6 +683,13 @@ ja:
     created: ブックマークレットを登録しました
     destroyed: ブックマークレットを削除しました
     create_failed: 登録に失敗しました
+    actions:
+      mark_read: 読了
+    filter:
+      label: 絞り込み
+      all: すべて
+      not_done: 未読
+      done: 読了
     index:
       empty: 1件も登録されていません。
       actions: 操作

@@ -326,6 +326,51 @@ $bookmark-folder-child-indent: calc(#{$bookmark-folder-toggle-width} + #{$bookma
   }
 }
 
+#bookmarklet_gadget {
+  .bookmarklet-gadget-entry {
+    position: relative;
+    padding-right: 0.25rem;
+
+    &:hover {
+      .bookmarklet-mark-read-btn {
+        display: inline-block;
+      }
+    }
+  }
+
+  .bookmarklet-mark-read-btn {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+    display: none;
+    padding: 1px 6px;
+    font-size: 0.78em;
+    line-height: 1.4;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    background: #fff;
+    color: #333;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &:hover {
+      background: #f3f4f6;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .bookmarklet-mark-read-btn {
+      display: none;
+    }
+
+    .bookmarklet-gadget-entry.bookmarklet-read-visible .bookmarklet-mark-read-btn {
+      display: inline-block;
+    }
+  }
+}
+
 // Shared visual style for all gadget header action links
 .bookmark-gadget-new-link,
 .bookmarklet-gadget-new-link,

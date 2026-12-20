@@ -1,3 +1,15 @@
+<%= form_tag bookmarklets_path, method: :get, class: 'bookmarklet-filter-form' do %>
+  <fieldset>
+    <legend><%= t('bookmarklets.filter.label') %></legend>
+    <% [['not_done', t('bookmarklets.filter.not_done')], ['done', t('bookmarklets.filter.done')], ['all', t('bookmarklets.filter.all')]].each do |value, label| %>
+      <label>
+        <%= radio_button_tag :filter, value, @filter == value, onchange: 'this.form.submit()' %>
+        <%= label %>
+      </label>
+    <% end %>
+  </fieldset>
+<% end %>
+
 <% unless @bookmarklets.present? %>
   <div><%= t('bookmarklets.index.empty') %></div>
 <% else %>
@@ -5,6 +17,7 @@
     <table class="feeds">
       <thead>
         <tr>
+          <th><%= t('bookmarklets.actions.mark_read') %></th>
           <th><%= Bookmarklet.human_attribute_name :title %></th>
           <th><%= Bookmarklet.human_attribute_name :url %></th>
           <th><%= t('bookmarklets.index.actions') %></th>
@@ -12,7 +25,12 @@
       </thead>
       <tbody>
         <% @bookmarklets.each do |bookmarklet| %>
-          <tr>
+          <tr class="<%= 'bookmarklet-read' if bookmarklet.done? %>">
+            <td class="center">
+              <%= form_tag toggle_done_bookmarklet_path(bookmarklet), method: :patch, class: 'bookmarklet-done-form', data: { turbo: false } do %>
+                <%= check_box_tag :done, '1', bookmarklet.done?, id: "bookmarklet_done_#{bookmarklet.id}", aria: { label: t('bookmarklets.actions.mark_read') } %>
+              <% end %>
+            </td>
             <td>
               <% link_opts = current_user.preference.open_links_in_new_tab? ? { target: '_blank', rel: 'noopener noreferrer' } : {} %>
               <%= safe_link_to bookmarklet.title, bookmarklet.url, **link_opts %>

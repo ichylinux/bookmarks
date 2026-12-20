@@ -37,6 +37,9 @@ Rails.application.routes.draw do
       get 'fetch_title'
       get 'gadget'
     end
+    member do
+      patch 'toggle_done'
+    end
   end
 
 

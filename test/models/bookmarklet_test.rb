@@ -32,8 +32,19 @@ class BookmarkletTest < ActiveSupport::TestCase
     assert_equal 'Updated', row.title
   end
 
+  def test_register_clears_done_on_reregister
+    row = Bookmarklet.register!(@user, url: 'https://example.com/a', title: 'First')
+    row.update!(done: true)
+
+    Bookmarklet.register!(@user, url: 'https://example.com/a', title: 'Again')
+    row.reload
+    assert_not row.done?
+    assert_equal 'Again', row.title
+  end
+
   def test_register_restores_soft_deleted_row
     row = Bookmarklet.register!(@user, url: 'https://example.com/a', title: 'Old')
+    row.update!(done: true)
     row.destroy_logically!
 
     assert_no_difference -> { Bookmarklet.count } do
@@ -43,6 +54,7 @@ class BookmarkletTest < ActiveSupport::TestCase
 
     row.reload
     assert_not row.deleted?
+    assert_not row.done?
     assert_equal 'Again', row.title
   end
 

@@ -1,12 +1,16 @@
 require 'uri'
 
 class BookmarkletsController < ApplicationController
-  before_action :preload_bookmarklet, only: %i[destroy]
+  before_action :preload_bookmarklet, only: %i[destroy toggle_done]
 
   def index
     head :not_found and return unless current_user.preference.use_bookmarklet?
 
-    @bookmarklets = Bookmarklet.where(user_id: current_user.id).not_deleted.order(updated_at: :desc)
+    @filter = params[:filter].presence_in(%w[all not_done done]) || 'not_done'
+    scope = Bookmarklet.where(user_id: current_user.id).not_deleted
+    scope = scope.not_done if @filter == 'not_done'
+    scope = scope.done_reads if @filter == 'done'
+    @bookmarklets = scope.order(updated_at: :desc)
   end
 
   def create
@@ -35,6 +39,16 @@ class BookmarkletsController < ApplicationController
     else
       redirect_to root_path, alert: message
     end
+  end
+
+  def toggle_done
+    head :not_found and return unless current_user.preference.use_bookmarklet?
+
+    @bookmarklet.transaction do
+      @bookmarklet.update!(done: !@bookmarklet.done?)
+    end
+
+    render json: { done: @bookmarklet.done? }
   end
 
   def destroy

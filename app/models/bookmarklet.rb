@@ -5,6 +5,9 @@ class Bookmarklet < ApplicationRecord
 
   belongs_to :user
 
+  scope :not_done, -> { where(done: false) }
+  scope :done_reads, -> { where(done: true) }
+
   MAX_TITLE_LENGTH = 255
   MAX_URL_LENGTH = 2083
   URL_INDEX_PREFIX_LENGTH = 766
@@ -24,7 +27,7 @@ class Bookmarklet < ApplicationRecord
 
     existing = find_by_url_key(user.id, normalized)
     if existing
-      existing.update!(title: resolved_title, deleted: false)
+      existing.update!(title: resolved_title, deleted: false, done: false)
       existing
     else
       begin
@@ -33,7 +36,7 @@ class Bookmarklet < ApplicationRecord
         existing = find_by_url_key(user.id, normalized)
         raise unless existing
 
-        existing.update!(title: resolved_title, deleted: false)
+        existing.update!(title: resolved_title, deleted: false, done: false)
         existing
       end
     end

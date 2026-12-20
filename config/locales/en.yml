@@ -683,6 +683,13 @@ en:
     created: Bookmarklet saved
     destroyed: Bookmarklet deleted
     create_failed: Could not save bookmarklet
+    actions:
+      mark_read: Read
+    filter:
+      label: Filter
+      all: All
+      not_done: Unread
+      done: Read
     index:
       empty: Nothing saved yet.
       actions: Actions
