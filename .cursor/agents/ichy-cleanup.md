@@ -1,1 +1,0 @@
-/opt/pistack/agents/ichy-cleanup.md

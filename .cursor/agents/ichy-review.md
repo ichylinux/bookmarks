@@ -1,1 +1,0 @@
-/opt/pistack/agents/ichy-review.md
