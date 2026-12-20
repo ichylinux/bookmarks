@@ -24,12 +24,10 @@
       <a href="#" class="bookmarklet-gadget-new-link" aria-label="<%= t('welcome.bookmarklet_gadget.new_link_aria_label') %>" data-dialog="bookmarklet-new-dialog"><%= t('welcome.bookmarklet_gadget.new_link') %></a>
     </div>
 
-    <ol>
+    <ol class="bookmarklet-gadget-entries">
       <% gadget.entries.each do |entry| %>
-        <%= render 'common/history_gadget_entry',
-              url: entry.url,
-              title: entry.title,
-              source: 'bookmarklet',
+        <%= render 'bookmarklets/gadget_entry',
+              entry: entry,
               gadget_id: gadget.gadget_id,
               link_opts: link_opts,
               visited_urls: visited_urls,

@@ -55,12 +55,41 @@ class BookmarkletsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  def test_index_lists_bookmarklets
+  def test_index_lists_unread_bookmarklets_by_default
     Bookmarklet.register!(@user, url: 'https://example.com/saved', title: 'Saved Article')
+    read = Bookmarklet.register!(@user, url: 'https://example.com/read', title: 'Read Article')
+    read.update!(done: true)
+
     get bookmarklets_path
     assert_response :success
     assert_select 'a[href=?]', 'https://example.com/saved', text: 'Saved Article'
+    assert_select 'a[href=?]', 'https://example.com/read', count: 0
     assert_select 'a', text: I18n.t('actions.delete')
+  end
+
+  def test_index_filter_done
+    Bookmarklet.register!(@user, url: 'https://example.com/saved', title: 'Unread')
+    read = Bookmarklet.register!(@user, url: 'https://example.com/read', title: 'Read Item')
+    read.update!(done: true)
+
+    get bookmarklets_path, params: { filter: 'done' }
+    assert_response :success
+    assert_select 'a[href=?]', 'https://example.com/read', text: 'Read Item'
+    assert_select 'a[href=?]', 'https://example.com/saved', count: 0
+  end
+
+  def test_toggle_done_toggles_read_state
+    row = Bookmarklet.register!(@user, url: 'https://example.com/saved', title: 'Saved')
+    assert_not row.done?
+
+    patch toggle_done_bookmarklet_path(row), xhr: true
+    assert_response :success
+    assert_equal({ 'done' => true }, JSON.parse(@response.body))
+    assert row.reload.done?
+
+    patch toggle_done_bookmarklet_path(row), xhr: true
+    assert_equal({ 'done' => false }, JSON.parse(@response.body))
+    assert_not row.reload.done?
   end
 
   def test_index_returns_not_found_when_use_bookmarklet_off
@@ -98,12 +127,17 @@ class BookmarkletsControllerTest < ActionDispatch::IntegrationTest
     assert Bookmarklet.exists?(row.id)
   end
 
-  def test_gadget_renders_registered_links
+  def test_gadget_renders_unread_links_only
     Bookmarklet.register!(@user, url: 'https://example.com/saved', title: 'Saved Article')
+    read = Bookmarklet.register!(@user, url: 'https://example.com/read', title: 'Read Article')
+    read.update!(done: true)
+
     get gadget_bookmarklets_path
     assert_response :success
     assert_select '#bookmarklet_gadget'
     assert_select 'a[href=?]', 'https://example.com/saved', text: 'Saved Article'
+    assert_select 'a[href=?]', 'https://example.com/read', count: 0
+    assert_select 'button.bookmarklet-mark-read-btn', text: I18n.t('bookmarklets.actions.mark_read')
   end
 
   def test_gadget_returns_not_found_when_use_bookmarklet_off

@@ -1,0 +1,17 @@
+<li class="gadget-entry bookmarklet-gadget-entry" data-id="<%= entry.id %>">
+  <% if current_user.preference&.use_feed_article_histories? %>
+    <%= render 'common/entry_like_button',
+          url: entry.url,
+          title: entry.title,
+          source: 'bookmarklet',
+          gadget_id: gadget_id,
+          liked_urls: liked_urls %>
+  <% end %>
+  <%= safe_link_to entry.title, entry.url, **link_opts, class: visited_link_class(visited_urls, entry.url) %>
+  <button type="button"
+          class="bookmarklet-mark-read-btn"
+          data-url="<%= toggle_done_bookmarklet_path(entry) %>"
+          aria-label="<%= t('bookmarklets.actions.mark_read') %>">
+    <%= t('bookmarklets.actions.mark_read') %>
+  </button>
+</li>

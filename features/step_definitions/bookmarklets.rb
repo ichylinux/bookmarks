@@ -57,9 +57,26 @@ end
 end
 
 もし /^ブックマークレット管理ページで登録した項目が表示されています。$/ do
-  visit bookmarklets_path
-  assert_equal bookmarklets_path, current_path
+  visit bookmarklets_path unless current_path == bookmarklets_path
   assert has_link?(@bookmarklet_title, href: @bookmarklet_url)
+  capture
+end
+
+もし /^ブックマークレット管理ページで読了の絞り込みを選びます。$/ do
+  visit bookmarklets_path unless current_path == bookmarklets_path
+  choose '読了'
+  assert has_link?(@bookmarklet_title, href: @bookmarklet_url, wait: 5)
+  capture
+end
+
+もし /^ブックマークレットガジェットで登録した項目を読了します。$/ do
+  navigate_to_bookmarklet_gadget_column!
+  entry = find('#bookmarklet_gadget .bookmarklet-gadget-entry', text: @bookmarklet_title, match: :first)
+  page.execute_script('arguments[0].classList.add("bookmarklet-read-visible")', entry.native)
+  btn = entry.find('.bookmarklet-mark-read-btn', text: '読了', visible: :all)
+  page.execute_script('arguments[0].click()', btn.native)
+  assert wait_until { has_no_selector?('#bookmarklet_gadget a', text: @bookmarklet_title, wait: 5) },
+         '読了後もガジェットに項目が残っています'
   capture
 end
 
