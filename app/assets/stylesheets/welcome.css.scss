@@ -360,13 +360,21 @@ $bookmark-folder-child-indent: calc(#{$bookmark-folder-toggle-width} + #{$bookma
     }
   }
 
+  // On mobile the title link fills the row, so a tap on the row navigates away
+  // before any tap-to-reveal could run. Keep the button always visible as its own
+  // flex item beside the link so it never overlaps the link's tap target.
   @media (max-width: 767px) {
-    .bookmarklet-mark-read-btn {
-      display: none;
+    .bookmarklet-gadget-entry {
+      padding-right: 0;
     }
 
-    .bookmarklet-gadget-entry.bookmarklet-read-visible .bookmarklet-mark-read-btn {
+    .bookmarklet-mark-read-btn {
+      position: static;
+      transform: none;
       display: inline-block;
+      flex-shrink: 0;
+      align-self: center;
+      padding: 4px 10px;
     }
   }
 }
