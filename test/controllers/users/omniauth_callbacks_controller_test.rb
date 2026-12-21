@@ -117,6 +117,24 @@ class Users::OmniauthCallbacksControllerTest < ActionDispatch::IntegrationTest
     assert_equal I18n.t('devise.failure.deleted_account', locale: :ja), flash[:alert]
   end
 
+  def test_oauth_callback_skips_otp_when_skip_two_factor_on_oauth_login_enabled
+    u = users(:one)
+    u.enable_two_factor!
+    u.update!(skip_two_factor_on_oauth_login: true)
+    OauthIdentity.create!(user: u, provider: 'facebook', uid: 'fb-skip-2fa')
+    OmniAuth.config.mock_auth[:facebook] = OmniAuth::AuthHash.new(
+      'provider' => 'facebook',
+      'uid' => 'fb-skip-2fa',
+      'info' => { 'email' => 'someone-else@example.com', 'name' => 'FB' }
+    )
+
+    get '/users/auth/facebook/callback'
+
+    assert_response :redirect
+    assert_nil session[:otp_user_id]
+    assert_equal u.id, session['warden.user.user.key']&.first&.first
+  end
+
   def test_oauth_callback_stops_for_otp_when_two_factor_is_enabled
     u = users(:one)
     u.enable_two_factor!

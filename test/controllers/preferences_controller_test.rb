@@ -579,6 +579,102 @@ class PreferencesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  def test_security_panel_shows_oauth_two_factor_skip_checkbox
+    sign_in user
+    get preferences_path
+
+    assert_response :success
+    assert_select "input[type=checkbox][name=?]", 'user[skip_two_factor_on_oauth_login]'
+    assert_select "input[name=?]", 'user[otp_attempt_for_oauth_skip]'
+  end
+
+  def test_enabling_oauth_two_factor_skip_without_2fa_does_not_require_otp
+    assert_not user.two_factor_enabled?
+    sign_in user
+
+    patch preference_path(user), params: {
+      user: {
+        skip_two_factor_on_oauth_login: '1',
+        preference_attributes: preference_params.merge(id: user.preference.id)
+      }
+    }
+
+    assert_redirected_to preferences_path
+    assert user.reload.skip_two_factor_on_oauth_login?
+  end
+
+  def test_enabling_oauth_two_factor_skip_otp_attempts_are_rate_limited
+    user.enable_two_factor!
+    sign_in user
+
+    AuthRateLimit::LIMIT.times do
+      patch preference_path(user), params: {
+        user: {
+          skip_two_factor_on_oauth_login: '1',
+          otp_attempt_for_oauth_skip: '000000',
+          preference_attributes: preference_params.merge(id: user.preference.id)
+        }
+      }
+      assert_response :unprocessable_entity
+    end
+
+    totp = ROTP::TOTP.new(user.otp_secret)
+    patch preference_path(user), params: {
+      user: {
+        skip_two_factor_on_oauth_login: '1',
+        otp_attempt_for_oauth_skip: totp.now,
+        preference_attributes: preference_params.merge(id: user.preference.id)
+      }
+    }
+    assert_redirected_to preferences_path
+    assert_equal I18n.t('devise.failure.rate_limited', locale: :ja), flash[:alert]
+    assert_not user.reload.skip_two_factor_on_oauth_login?
+  end
+
+  def test_enabling_oauth_two_factor_skip_requires_valid_otp
+    user.enable_two_factor!
+    sign_in user
+
+    patch preference_path(user), params: {
+      user: {
+        skip_two_factor_on_oauth_login: '1',
+        otp_attempt_for_oauth_skip: '000000',
+        preference_attributes: preference_params.merge(id: user.preference.id)
+      }
+    }
+
+    assert_response :unprocessable_entity
+    assert_not user.reload.skip_two_factor_on_oauth_login?
+
+    totp = ROTP::TOTP.new(user.otp_secret)
+    patch preference_path(user), params: {
+      user: {
+        skip_two_factor_on_oauth_login: '1',
+        otp_attempt_for_oauth_skip: totp.now,
+        preference_attributes: preference_params.merge(id: user.preference.id)
+      }
+    }
+
+    assert_redirected_to preferences_path
+    assert user.reload.skip_two_factor_on_oauth_login?
+  end
+
+  def test_disabling_oauth_two_factor_skip_does_not_require_otp
+    user.enable_two_factor!
+    user.update!(skip_two_factor_on_oauth_login: true)
+    sign_in user
+
+    patch preference_path(user), params: {
+      user: {
+        skip_two_factor_on_oauth_login: '0',
+        preference_attributes: preference_params.merge(id: user.preference.id)
+      }
+    }
+
+    assert_redirected_to preferences_path
+    assert_not user.reload.skip_two_factor_on_oauth_login?
+  end
+
   def test_許可されていないテーマは保存時にlocalStorageへmodernと書く
     user.preference.update_column(:theme, 'unknown')
     sign_in user

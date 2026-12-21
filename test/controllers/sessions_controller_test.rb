@@ -2,6 +2,16 @@ require 'test_helper'
 
 class SessionsControllerTest < ActionDispatch::IntegrationTest
 
+  def test_password_sign_in_still_requires_otp_when_oauth_skip_enabled
+    user.enable_two_factor!
+    user.update!(skip_two_factor_on_oauth_login: true)
+
+    post user_session_path, params: { user: { email: user.email, password: 'testtest' } }
+
+    assert_redirected_to users_two_factor_authentication_path
+    assert_equal user.id, session[:otp_user_id]
+  end
+
   # AUTHI18N-01: Sign-in page renders in Japanese (default locale)
   def test_サインインページが日本語でレンダリングされる
     get new_user_session_path

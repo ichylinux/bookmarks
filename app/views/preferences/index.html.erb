@@ -182,6 +182,18 @@
                 </td>
               </tr>
               <tr>
+                <th scope="row"><%= f.label :skip_two_factor_on_oauth_login %></th>
+                <td>
+                  <%= f.check_box :skip_two_factor_on_oauth_login %>
+                  <p class="form-help"><%= t('preferences.oauth_two_factor_skip.help') %></p>
+                  <p class="form-help"><%= t('preferences.oauth_two_factor_skip.otp_help') %></p>
+                  <%= label_tag 'user_otp_attempt_for_oauth_skip', t('two_factor.code_label') %>
+                  <%= text_field_tag 'user[otp_attempt_for_oauth_skip]', nil,
+                        autocomplete: 'one-time-code',
+                        placeholder: t('preferences.oauth_two_factor_skip.otp_placeholder') %>
+                </td>
+              </tr>
+              <tr>
                 <th scope="row"></th>
                 <td><%= link_to t('two_factor.setup_link'), users_two_factor_setup_path %></td>
               </tr>
