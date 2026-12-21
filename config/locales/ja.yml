@@ -46,6 +46,7 @@ ja:
       user:
         email: メールアドレス
         mastodon_handle: Mastodonハンドル
+        skip_two_factor_on_oauth_login: OAuthログイン時は二段階認証を省略する
     errors:
       models:
         user:
@@ -254,6 +255,10 @@ ja:
       help: 受信できる実際のメールアドレスを入力してください。プレースホルダー形式のアドレスは使えません。
 
   preferences:
+    oauth_two_factor_skip:
+      help: Google・X・Facebook・Mastodon などの OAuth でサインインするとき、Bookmarks 側の二段階認証を求めません。メールアドレスとパスワードでのサインインでは、今までどおり二段階認証が必要です。
+      otp_help: 上記を有効にするには、認証アプリの現在のコードを入力して保存してください。
+      otp_placeholder: 有効にするときのみ入力
     font_size_migration_notice: 文字サイズの基準を見直したため、既存設定を「小」に移行しました。必要に応じて設定画面の「文字サイズ」から変更してください。
     saved: 設定を保存しました。
     mastodon_handle:

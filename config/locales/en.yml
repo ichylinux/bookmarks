@@ -46,6 +46,7 @@ en:
       user:
         email: Email
         mastodon_handle: Mastodon handle
+        skip_two_factor_on_oauth_login: Skip two-factor authentication on OAuth sign-in
     errors:
       models:
         user:
@@ -254,6 +255,10 @@ en:
       help: Enter a real email address you can access. Placeholder addresses are not allowed.
 
   preferences:
+    oauth_two_factor_skip:
+      help: When signing in with OAuth (Google, X, Facebook, Mastodon, etc.), Bookmarks will not ask for two-factor authentication. Email-and-password sign-in still requires two-factor authentication as before.
+      otp_help: To turn this on, enter the current code from your authenticator app and save.
+      otp_placeholder: Required only when enabling
     font_size_migration_notice: We updated the font-size baseline and migrated your existing setting to Small. You can change it anytime in Preferences > Font size.
     saved: Preferences saved.
     mastodon_handle:

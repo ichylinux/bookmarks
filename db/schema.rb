@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_120001) do
   create_table "bookmarklets", charset: "utf8mb4", collation: "utf8mb4_general_ci", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "title", null: false
@@ -157,6 +157,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
     t.boolean "password_auth_enabled", default: false, null: false
     t.integer "lock_version", default: 0, null: false
     t.string "mastodon_handle"
+    t.boolean "skip_two_factor_on_oauth_login", default: false, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["mastodon_handle"], name: "index_users_on_mastodon_handle", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
