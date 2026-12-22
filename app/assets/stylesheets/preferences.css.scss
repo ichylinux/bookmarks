@@ -183,10 +183,24 @@
 }
 
 .preferences-page table.preferences-table > tbody > tr > th {
-  width: 42%;
   padding: 10px 12px 10px 0;
   vertical-align: top;
   font-weight: 500;
+}
+
+// 縦積みになるモバイルでは common.css.scss の width: 100% を効かせる
+@media (min-width: 768px) {
+  .preferences-page table.preferences-table > tbody > tr > th {
+    width: 42%;
+  }
+}
+
+// 項目名は折り返さない（長い項目名は 42% を超えて列を広げる）。
+// 1024px 未満では入力欄がはみ出すため対象外
+@media (min-width: 1024px) {
+  .preferences-page table.preferences-table > tbody > tr > th {
+    white-space: nowrap;
+  }
 }
 
 .preferences-page table.preferences-table > tbody > tr > td {
