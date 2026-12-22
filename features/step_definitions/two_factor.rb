@@ -72,3 +72,11 @@ end
   assert has_text?('二段階認証が無効になりました。'), '無効化の通知が表示されていません'
   capture
 end
+
+ならば /^設定に戻るとアカウントとセキュリティのセクションが表示されます。$/ do
+  click_link '設定に戻る'
+  assert has_selector?('[data-preferences-nav="security"].preferences-nav__item--active', text: 'アカウントとセキュリティ'),
+    'アカウントとセキュリティのセクションが選択されていません'
+  assert has_selector?('[data-preferences-panel="security"]', visible: true)
+  capture
+end

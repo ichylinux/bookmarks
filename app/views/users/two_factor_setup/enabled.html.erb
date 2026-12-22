@@ -14,4 +14,4 @@
   <%= form.submit t('two_factor.disable_button') %>
 <% end %>
 
-<p><%= link_to t('two_factor.back_to_preferences'), preferences_path %></p>
+<p><%= link_to t('two_factor.back_to_preferences'), preferences_path(anchor: 'security') %></p>

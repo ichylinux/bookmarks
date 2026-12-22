@@ -6,6 +6,7 @@ class TwoFactorSetupControllerTest < ActionDispatch::IntegrationTest
     get users_two_factor_setup_path
     assert_response :success
     assert_match 'QRコード', response.body
+    assert_select 'a[href=?]', preferences_path(anchor: 'security'), count: 1
   end
 
   def test_show_renders_enabled_when_2fa_enabled
@@ -14,6 +15,7 @@ class TwoFactorSetupControllerTest < ActionDispatch::IntegrationTest
     get users_two_factor_setup_path
     assert_response :success
     assert_match I18n.t('two_factor.status_enabled'), response.body
+    assert_select 'a[href=?]', preferences_path(anchor: 'security'), count: 1
   end
 
   def test_show_regenerates_otp_secret
