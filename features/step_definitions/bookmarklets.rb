@@ -33,6 +33,8 @@ end
 もし /^ブックマークレット追加リンクをクリックしてダイアログを開きます。$/ do
   click_bookmarklet_gadget_new_link
   assert has_selector?('dialog#bookmarklet-new-dialog[open]', visible: :all, wait: 5)
+  assert wait_until { page.evaluate_script('document.activeElement && document.activeElement.id') == 'bookmarklet_url' },
+         'ダイアログを開いたときに URL 欄にフォーカスがありません'
   capture
 end
 
