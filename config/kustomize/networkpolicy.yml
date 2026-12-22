@@ -1,0 +1,50 @@
+# 同じ名前空間にいる他のアプリの Pod から bookmarks の Pod への通信を禁止する。
+#
+# 前提: EKS では Amazon VPC CNI のネットワークポリシー機能が有効でないと、
+# NetworkPolicy は作成できても何も遮断しない（エラーにもならない）。
+# 有効化の手順と確認方法は docs/CONFIGURATION.md の「Network policy」を参照。
+#
+# NetworkPolicy は許可の足し算なので、
+#   1. bookmarks の全 Pod の Ingress を一旦すべて拒否し、
+#   2. bookmarks-app のポート 3000 だけを ALB のサブネットから許可する。
+# 他のアプリの Pod は ALB のサブネットにいないため、bookmarks に届かない。
+#
+# 他のアプリには触れない（podSelector は bookmarks のラベルだけを選ぶ）。
+# 名前空間全体を拒否する podSelector: {} にすると、他のアプリの Pod も ALB から届かなくなる。
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: bookmarks-deny-ingress
+spec:
+  podSelector:
+    matchExpressions:
+    - key: app
+      operator: In
+      values: [bookmarks-app, bookmarks-db]
+  policyTypes: [Ingress]
+  # ingress を書かない = 受信をすべて拒否
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: bookmarks-app-allow-alb
+spec:
+  podSelector:
+    matchLabels:
+      app: bookmarks-app
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    # 下の cidr（0.0.0.0/0）はサンプル設定。本番の値ではない。
+    # 適用する前に、ALB を置いているサブネットの CIDR（通常はパブリックサブネット）に置き換える。
+    # 置き換えないまま適用しても apply は成功し、すべての送信元（他のアプリの Pod を含む）から届いてしまう。
+    # VPC 全体の CIDR や Pod と同じサブネットの CIDR は書かない。VPC CNI では Pod の IP も
+    # VPC のサブネットから払い出されるので、同じ範囲にいる他のアプリの Pod まで許可してしまう。
+    # ALB の target-type は ip であること（Service が ClusterIP のため）。instance だと
+    # 送信元がノードの IP になり、この許可に当たらない。
+    - ipBlock:
+        cidr: 0.0.0.0/0
+    ports:
+    - protocol: TCP
+      port: 3000

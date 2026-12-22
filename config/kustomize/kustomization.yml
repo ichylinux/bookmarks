@@ -2,6 +2,7 @@ resources:
 - app.yml
 - db.yml
 - service.yml
+- networkpolicy.yml
 
 generatorOptions:
   immutable: true

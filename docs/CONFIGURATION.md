@@ -248,3 +248,32 @@ Environment-specific files live in `config/environments/`.
 
 - App Deployment (`config/kustomize/app.yml`) and db-migrate Job (`config/kustomize/db.yml`) both load ConfigMap `bookmarks-config` and Secret `bookmarks-secret`.
 - Service (`config/kustomize/service.yml`) exposes port 3000; ALB health check annotation points at `/up`.
+- NetworkPolicies (`config/kustomize/networkpolicy.yml`) block direct access from other Pods; see below.
+
+#### Network policy
+
+Other apps' Pods share the namespace, and none of them need to call bookmarks directly, so inbound traffic is restricted to the ALB:
+
+| NetworkPolicy | Applies to | Effect |
+|---|---|---|
+| `bookmarks-deny-ingress` | Pods labelled `app: bookmarks-app` / `bookmarks-db` | Denies all ingress |
+| `bookmarks-app-allow-alb` | `app: bookmarks-app` | Allows TCP 3000 only, from `ipBlock.cidr`. The value in the repo is a sample, `0.0.0.0/0` (allows everything) |
+
+Other apps' Pods are not selected, so their traffic is unaffected. Egress is not restricted.
+
+**Before applying:**
+
+1. Replace `ipBlock.cidr` with the CIDR of the subnets hosting the ALB (add one `ipBlock` per subnet). If left as is, `kubectl apply` succeeds but other Pods can still reach port 3000. Do not use the whole VPC CIDR or a subnet shared with Pods: VPC CNI assigns Pod IPs from VPC subnets, so other Pods would be allowed too.
+2. Confirm the ALB target type is `ip`. With `instance`, the source is the node IP and does not match the rule.
+3. Enable network policy support in the VPC CNI. Without it, NetworkPolicies are created but block nothing:
+
+   ```bash
+   aws eks update-addon --cluster-name <cluster> --addon-name vpc-cni \
+     --configuration-values '{"enableNetworkPolicy": "true"}'
+   ```
+
+**After applying:** check that the ALB target group stays healthy on `/up`, and that a request from another app's Pod times out:
+
+```bash
+kubectl -n <namespace> exec <other-app-pod> -- curl -m 3 -sS http://bookmarks:3000/up
+```
