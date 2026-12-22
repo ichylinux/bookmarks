@@ -448,6 +448,14 @@ en:
         performance: Performance
         new: New Feature
       entries:
+        - date: "2026-12-22"
+          headline: You can now skip the two-factor code when signing in with an external account
+          tag: new
+          description: Turn on "Skip two-factor authentication on OAuth sign-in" in the "Account & security" section of preferences to sign in with Google or another external account without entering a code. Signing in with your email and password still requires one.
+        - date: "2026-12-20"
+          headline: Mark saved bookmarklet URLs as read
+          tag: new
+          description: Press "Read" in the gadget to clear a finished URL from your dashboard. It is not deleted, so you can find it again on the list page by switching to "Read" or "All".
         - date: "2026-12-17"
           headline: Sign-in with an external account now asks for your two-factor code
           tag: ux
