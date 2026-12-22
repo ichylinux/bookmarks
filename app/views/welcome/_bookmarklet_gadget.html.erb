@@ -48,7 +48,7 @@
       <%= hidden_field_tag :return_to, 'dashboard' %>
       <div class="bookmarklet-new-dialog__field">
         <%= label_tag 'bookmarklet_url', t('bookmarklets.form.url_placeholder') %>
-        <%= text_field_tag 'bookmarklet[url]', nil, id: 'bookmarklet_url', placeholder: t('bookmarklets.form.url_placeholder'), class: 'bookmarklet-new-dialog__input' %>
+        <%= text_field_tag 'bookmarklet[url]', nil, id: 'bookmarklet_url', placeholder: t('bookmarklets.form.url_placeholder'), class: 'bookmarklet-new-dialog__input', autofocus: true %>
       </div>
       <div class="bookmarklet-new-dialog__field">
         <%= label_tag 'bookmarklet_title', Bookmarklet.human_attribute_name(:title) %>
