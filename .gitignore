@@ -37,3 +37,6 @@ yarn-debug.log*
 
 /test/reports/*
 /.gsd/
+
+# Local Cursor agent definitions (symlinked from ichy-mode link.sh)
+/.cursor/agents/
