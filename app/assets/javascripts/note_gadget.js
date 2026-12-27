@@ -2,8 +2,21 @@ $(function() {
   'use strict';
 
   function autoResizeTextarea(el) {
+    // scrollHeight は枠線を含まないため、box-sizing: border-box の高さにするには枠線分を足す
+    const borderHeight = el.offsetHeight - el.clientHeight;
+    // 高さを auto に戻す間はページが短くなり、スクロール位置が変わることがあるため復元する
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
     el.style.height = 'auto';
-    el.style.height = el.scrollHeight + 'px';
+    el.style.height = (el.scrollHeight + borderHeight) + 'px';
+    window.scrollTo(scrollX, scrollY);
+  }
+
+  // デスクトップでは手動で広げた高さを保つため、本文が収まらないときだけ広げる
+  function resizeTextareaOnInput(el) {
+    if (MOBILE_MQ.matches || el.scrollHeight > el.clientHeight) {
+      autoResizeTextarea(el);
+    }
   }
 
   function showEditControls($item) {
@@ -21,10 +34,8 @@ $(function() {
     textarea.focus();
     textarea.selectionStart = textarea.value.length;
     textarea.selectionEnd = textarea.value.length;
-    if (window.matchMedia('(max-width: 767px)').matches) {
-      autoResizeTextarea(textarea);
-      $(textarea).off('input.noteGadgetResize').on('input.noteGadgetResize', function() { autoResizeTextarea(this); });
-    }
+    autoResizeTextarea(textarea);
+    $(textarea).off('input.noteGadgetResize').on('input.noteGadgetResize', function() { resizeTextareaOnInput(this); });
   }
 
   function hideEditControls($item) {
