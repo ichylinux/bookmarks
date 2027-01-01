@@ -20,49 +20,49 @@
       <table class="admin-users__table">
         <thead>
           <tr>
-            <th scope="col"><%= t('.col_select') %></th>
-            <th scope="col"><%= t('.col_id') %></th>
+            <th scope="col" class="center"><%= t('.col_select') %></th>
+            <th scope="col" class="center"><%= t('.col_id') %></th>
             <th scope="col"><%= t('.col_email') %></th>
             <th scope="col"><%= t('.col_x_user_name') %></th>
-            <th scope="col"><%= t('.col_admin_flag') %></th>
-            <th scope="col"><%= t('.col_bookmarks_count') %></th>
-            <th scope="col"><%= t('.col_feeds_count') %></th>
-            <th scope="col"><%= t('.col_notes_count') %></th>
-            <th scope="col"><%= t('.col_todos_count') %></th>
-            <th scope="col"><%= t('.col_portals_count') %></th>
-            <th scope="col"><%= t('.col_x_accounts_count') %></th>
-            <th scope="col"><%= t('.col_mastodon_accounts_count') %></th>
-            <th scope="col"><%= t('.col_last_sign_in_at') %></th>
-            <th scope="col"><%= t('.col_created_at') %></th>
-            <th scope="col"><%= t('.col_updated_at') %></th>
-            <th scope="col"><%= t('.col_deactivated_at') %></th>
+            <th scope="col" class="center"><%= t('.col_admin_flag') %></th>
+            <th scope="col" class="center"><%= t('.col_bookmarks_count') %></th>
+            <th scope="col" class="center"><%= t('.col_feeds_count') %></th>
+            <th scope="col" class="center"><%= t('.col_notes_count') %></th>
+            <th scope="col" class="center"><%= t('.col_todos_count') %></th>
+            <th scope="col" class="center"><%= t('.col_portals_count') %></th>
+            <th scope="col" class="center"><%= t('.col_x_accounts_count') %></th>
+            <th scope="col" class="center"><%= t('.col_mastodon_accounts_count') %></th>
+            <th scope="col" class="center"><%= t('.col_last_sign_in_at') %></th>
+            <th scope="col" class="center"><%= t('.col_created_at') %></th>
+            <th scope="col" class="center"><%= t('.col_updated_at') %></th>
+            <th scope="col" class="center"><%= t('.col_deactivated_at') %></th>
             <th scope="col"><%= t('.col_actions') %></th>
           </tr>
         </thead>
         <tbody>
           <% @users.each do |user| %>
             <tr>
-              <td>
+              <td class="center">
                 <% if user.purgeable? || @deactivatable_ids.include?(user.id) %>
                   <%= check_box_tag 'user_ids[]', user.id, false, id: "user_ids_#{user.id}", 'aria-label': t('.select_user', email: user.email) %>
                 <% end %>
               </td>
-              <td><%= user.id %></td>
+              <td class="center"><%= user.id %></td>
               <td><%= user.email %></td>
               <td><%= user.x_user_name %></td>
-              <td><%= user.admin? ? '✓' : '—' %></td>
-              <td><%= user.bookmarks_count %></td>
-              <td><%= user.feeds_count %></td>
-              <td><%= user.notes_count %></td>
-              <td><%= user.todos_count %></td>
-              <td><%= user.portals_count %></td>
-              <td><%= user.x_accounts_count %></td>
-              <td><%= user.mastodon_accounts_count %></td>
+              <td class="center"><%= user.admin? ? '✓' : '—' %></td>
+              <td class="center"><%= user.bookmarks_count %></td>
+              <td class="center"><%= user.feeds_count %></td>
+              <td class="center"><%= user.notes_count %></td>
+              <td class="center"><%= user.todos_count %></td>
+              <td class="center"><%= user.portals_count %></td>
+              <td class="center"><%= user.x_accounts_count %></td>
+              <td class="center"><%= user.mastodon_accounts_count %></td>
               <% signed_in_at = user.current_sign_in_at || user.last_sign_in_at %>
-              <td><%= signed_in_at ? l(signed_in_at, format: :admin_datetime) : '—' %></td>
-              <td><%= l(user.created_at, format: :admin_datetime) %></td>
-              <td><%= l(user.updated_at, format: :admin_datetime) %></td>
-              <td><%= user.deleted_at ? l(user.deleted_at, format: :admin_datetime) : '—' %></td>
+              <td class="center"><%= signed_in_at ? l(signed_in_at, format: :admin_datetime) : '—' %></td>
+              <td class="center"><%= l(user.created_at, format: :admin_datetime) %></td>
+              <td class="center"><%= l(user.updated_at, format: :admin_datetime) %></td>
+              <td class="center"><%= user.deleted_at ? l(user.deleted_at, format: :admin_datetime) : '—' %></td>
               <td>
                 <% if user.purgeable? %>
                   <%= link_to t('.purge_button'), confirm_purge_admin_user_path(user) %>
