@@ -49,16 +49,32 @@ class User < ApplicationRecord
     threshold = days.days.ago
     where("#{inactive_activity_at_sql} < ?", threshold)
   }
+  scope :deactivatable, -> { active.where(admin: false).inactive_activity }
 
   def self.inactive_activity_at_sql
     floor = "'1970-01-01 00:00:00'"
-    parts = ["IFNULL(users.last_sign_in_at, #{floor})"]
+    # Devise keeps the latest sign-in in current_sign_in_at; last_sign_in_at is the one before it.
+    parts = %w[current_sign_in_at last_sign_in_at].map { |column| "IFNULL(users.#{column}, #{floor})" }
     INACTIVE_ACTIVITY_SOURCES.each do |source|
       table = source[:table]
       column = source[:column]
       parts << "IFNULL((SELECT MAX(#{column}) FROM #{table} WHERE #{table}.user_id = users.id), #{floor})"
     end
     "GREATEST(#{parts.join(', ')})"
+  end
+
+  # Puts the inactive users among ids into the same state as destroy_account! and returns how many.
+  # A single UPDATE, so a user who becomes active after being selected is left alone.
+  def self.deactivate_inactive!(ids)
+    now = Time.current
+    deactivatable.where(id: ids).update_all(deleted: true, deleted_at: now, updated_at: now)
+  end
+
+  # Purges the purgeable users among ids, all or nothing, and returns how many.
+  def self.purge_selected!(ids)
+    transaction do
+      purgeable.where(id: ids).order(:id).lock.to_a.each(&:purge!).size
+    end
   end
 
   has_many :oauth_identities

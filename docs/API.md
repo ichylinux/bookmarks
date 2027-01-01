@@ -47,7 +47,7 @@ Devise routes under `/users/*` (sessions, registration, passwords, OmniAuth call
 
 | Resource | Actions |
 |----------|---------|
-| `/admin/users` | `index`, `destroy`, `confirm_purge` (member) |
+| `/admin/users` | `index`, `destroy`, `confirm_purge` (member); `confirm_deactivate_selected`, `deactivate_selected`, `confirm_purge_selected`, `purge_selected` (collection, `user_ids[]`) |
 | `/admin/x_api_usages` | `index` — API usage report |
 
 ## Inspect routes

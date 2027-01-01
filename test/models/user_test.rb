@@ -375,6 +375,48 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
+  def test_inactive_activity_uses_the_latest_sign_in
+    returned = User.create!(email: 'inactive-returned@example.com', password: Devise.friendly_token[0, 20])
+    stale = User.create!(email: 'inactive-both-stale@example.com', password: Devise.friendly_token[0, 20])
+    returned.update_columns(last_sign_in_at: 91.days.ago, current_sign_in_at: 10.days.ago)
+    stale.update_columns(last_sign_in_at: 120.days.ago, current_sign_in_at: 91.days.ago)
+    backdate_portals_for_inactive_activity_test!(returned, stale)
+
+    assert_equal [stale.id], User.inactive_activity.where(id: [returned.id, stale.id]).ids
+  end
+
+  def test_deactivate_inactive_changes_only_eligible_users
+    stale, admin, deleted, recent = %w[stale admin deleted recent].map do |name|
+      User.create!(email: "deactivate-#{name}@example.com", password: Devise.friendly_token[0, 20])
+    end
+    backdate_portals_for_inactive_activity_test!(stale, admin, deleted, recent)
+    admin.update_columns(admin: true)
+    deleted.update_columns(deleted: true, deleted_at: 30.days.ago)
+    recent.update_columns(current_sign_in_at: 1.day.ago)
+    note = Note.create!(user_id: stale.id, body: 'keep me')
+    note.update_columns(updated_at: 91.days.ago)
+    untouched = [admin, deleted, recent].map { |u| u.reload.attributes }
+
+    freeze_time do
+      assert_equal 1, User.deactivate_inactive!([stale, admin, deleted, recent].map(&:id))
+      assert_predicate stale.reload, :deleted?
+      assert_equal Time.current, stale.deleted_at
+      assert_not stale.purgeable?
+    end
+
+    assert_equal untouched, [admin, deleted, recent].map { |u| u.reload.attributes }
+    assert Note.exists?(note.id)
+    assert Portal.exists?(user_id: stale.id)
+  end
+
+  def test_deactivate_inactive_ignores_inactive_users_not_selected
+    stale = User.create!(email: 'deactivate-unselected@example.com', password: Devise.friendly_token[0, 20])
+    backdate_portals_for_inactive_activity_test!(stale)
+
+    assert_equal 0, User.deactivate_inactive!([])
+    assert_not stale.reload.deleted?
+  end
+
   def test_twitter2_reauth_keeps_dummy_email_when_x_email_belongs_to_another_user
     u = users(:twitter_user)
     taken = users(:one).email

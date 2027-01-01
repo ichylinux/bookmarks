@@ -7,9 +7,10 @@
 | 履歴一覧の字体階層 | [ADR-001](history-font.md#adr-001-履歴の字体差の正は-common-に置く) | 履歴の字体差の正は common に置く | accepted | history-font.md |
 | 履歴一覧の字体階層 | [ADR-002](history-font.md#adr-002-タイトルも-0875rem-を明示する) | タイトルも 0.875rem を明示する | accepted | history-font.md |
 | 履歴一覧の字体階層 | [ADR-003](history-font.md#adr-003-メタ色と-simple-のレイアウトは維持する) | メタ色と simple のレイアウトは維持する | accepted | history-font.md |
-| 管理ユーザー90日非活動フィルタ | [ADR-001](inactive-activity-filter.md#adr-001-最終活動日時は-last_sign_in_at-と列挙テーブル活動時刻の最大のうち新しい方) | 最終活動日時は last_sign_in_at と列挙テーブル活動時刻の最大のうち新しい方 | accepted | inactive-activity-filter.md |
+| 管理ユーザー90日非活動フィルタ | [ADR-001](inactive-activity-filter.md#adr-001-最終活動日時は-last_sign_in_at-と列挙テーブル活動時刻の最大のうち新しい方) | 最終活動日時は last_sign_in_at と列挙テーブル活動時刻の最大のうち新しい方 | superseded | inactive-activity-filter.md |
 | 管理ユーザー90日非活動フィルタ | [ADR-002](inactive-activity-filter.md#adr-002-活動対象テーブルを定数で列挙し、oauth_identities-と-x_api_calls-は対象外) | 活動対象テーブルを定数で列挙し、oauth_identities と x_api_calls は対象外 | accepted | inactive-activity-filter.md |
 | 管理ユーザー90日非活動フィルタ | [ADR-003](inactive-activity-filter.md#adr-003-管理一覧は-filterinactive_activity-に切り替え、旧-inactive_sign_in-は互換しない) | 管理一覧は filter=inactive_activity に切り替え、旧 inactive_sign_in は互換しない | accepted | inactive-activity-filter.md |
+| 管理ユーザー90日非活動フィルタ | [ADR-004](inactive-activity-filter.md#adr-004-最終活動日時の判定に-current_sign_in_at-を含める) | 最終活動日時の判定に current_sign_in_at を含める | accepted | inactive-activity-filter.md |
 | OAuth時の二段階認証スキップ設定 | [ADR-001](oauth-2fa-skip.md#adr-001-スキップ設定は全-oauth-プロバイダ共通の1フラグ（users-列）にする) | スキップ設定は全 OAuth プロバイダ共通の1フラグ（users 列）にする | accepted | oauth-2fa-skip.md |
 | OAuth時の二段階認証スキップ設定 | [ADR-002](oauth-2fa-skip.md#adr-002-スキップは-oauth-ログイン時だけ効かせ、パスワードログインは従来どおり-2fa-必須にする) | スキップは OAuth ログイン時だけ効かせ、パスワードログインは従来どおり 2FA 必須にする | accepted | oauth-2fa-skip.md |
 | OAuth時の二段階認証スキップ設定 | [ADR-003](oauth-2fa-skip.md#adr-003-設定は全ユーザーに表示し、2fa-無効でも保存可。2fa-無効化・oauth-解除でも値は保持する) | 設定は全ユーザーに表示し、2FA 無効でも保存可。2FA 無効化・OAuth 解除でも値は保持する | accepted | oauth-2fa-skip.md |

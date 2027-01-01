@@ -4,6 +4,13 @@ require 'test_helper'
 
 module Admin
   class UsersControllerTest < ActionDispatch::IntegrationTest
+    SELECTED_ACTIONS = [
+      [:get, :confirm_deactivate_selected_admin_users_path, 'deactivate_selected'],
+      [:patch, :deactivate_selected_admin_users_path, 'deactivate_selected'],
+      [:get, :confirm_purge_selected_admin_users_path, 'purge_selected'],
+      [:delete, :purge_selected_admin_users_path, 'purge_selected']
+    ].freeze
+
     def test_未ログインはサインインページへリダイレクトされる
       get admin_users_path
       assert_redirected_to new_user_session_path
@@ -22,11 +29,11 @@ module Admin
       assert_select 'h1', text: I18n.t('admin.users.index.title', locale: :ja)
     end
 
-    def test_テーブルに15カラムのヘッダーが表示される
+    def test_テーブルに17カラムのヘッダーが表示される
       sign_in users(:one)
       get admin_users_path
       assert_response :success
-      assert_select 'table.admin-users__table thead th', count: 15
+      assert_select 'table.admin-users__table thead th', count: 17
     end
 
     def test_ツイート数とツート数が表示される
@@ -41,8 +48,8 @@ module Admin
 
       row = css_select('table.admin-users__table tbody tr').find { |tr| tr.text.include?(u.email) }
       cells = row.css('td').map { |td| td.text.strip }
-      assert_equal '1', cells[9]
       assert_equal '1', cells[10]
+      assert_equal '1', cells[11]
     end
 
     def test_purgeable_user_shows_purge_link
@@ -192,7 +199,156 @@ module Admin
       end
     end
 
+    def test_チェックボックスは無効化か完全削除ができる行にだけ表示される
+      sign_in users(:one)
+      stale = inactive_user!
+      purgeable = purgeable_user!
+      waiting = purgeable_user!
+      waiting.update_columns(deleted_at: 89.days.ago)
+      admin = inactive_user!
+      admin.update_columns(admin: true)
+      recent = inactive_user!
+      recent.update_columns(current_sign_in_at: 1.day.ago)
+
+      get admin_users_path
+      assert_response :success
+      [stale, purgeable].each { |u| assert_select "input[type=checkbox][name='user_ids[]'][value='#{u.id}']", count: 1 }
+      [waiting, admin, recent].each { |u| assert_select "input[type=checkbox][value='#{u.id}']", count: 0 }
+    end
+
+    def test_無効化の確認画面は対象者だけを示し変更しない
+      sign_in users(:one)
+      stale = inactive_user!
+      recent = inactive_user!
+      recent.update_columns(current_sign_in_at: 1.day.ago)
+
+      get confirm_deactivate_selected_admin_users_path(user_ids: [stale.id, recent.id])
+      assert_response :success
+      assert_select "form[action='#{deactivate_selected_admin_users_path}'] input[name=_method][value=patch]"
+      assert_select "input[type=hidden][name='user_ids[]']", count: 1
+      assert_select "input[type=hidden][name='user_ids[]'][value='#{stale.id}']"
+      assert_select '.admin-users__selected li', count: 1, text: /#{stale.email}/
+      assert_select 'p', text: I18n.t('admin.users.selected.excluded', count: 1, locale: :ja)
+      assert_not stale.reload.deleted?
+    end
+
+    def test_完全削除の確認画面は対象者だけを示し変更しない
+      sign_in users(:one)
+      purgeable = purgeable_user!
+
+      get confirm_purge_selected_admin_users_path(user_ids: [purgeable.id, users(:two).id])
+      assert_response :success
+      assert_select "form[action='#{purge_selected_admin_users_path}'] input[name=_method][value=delete]"
+      assert_select "input[type=hidden][name='user_ids[]']", count: 1
+      assert_select '.admin-users__selected li', count: 1, text: /#{purgeable.email}/
+      assert_select 'p', text: I18n.t('admin.users.selected.excluded', count: 1, locale: :ja)
+      assert User.exists?(purgeable.id)
+    end
+
+    def test_選択した活動なしユーザーだけを無効化する
+      sign_in users(:one)
+      stale = [inactive_user!, inactive_user!]
+      recent = inactive_user!
+      recent.update_columns(current_sign_in_at: 1.day.ago)
+
+      patch deactivate_selected_admin_users_path, params: { user_ids: [*stale.map(&:id), recent.id] }
+      assert_redirected_to admin_users_path
+      assert_equal I18n.t('admin.users.deactivate_selected.success', count: 2, locale: :ja) +
+                   I18n.t('admin.users.selected.skipped', count: 1, locale: :ja), flash[:notice]
+      assert stale.all? { |u| u.reload.deleted? && u.deleted_at.present? }
+      assert_not recent.reload.deleted?
+    end
+
+    def test_選択した90日経過済みユーザーだけを完全削除する
+      sign_in users(:one)
+      purgeable = [purgeable_user!, purgeable_user!]
+      waiting = purgeable_user!
+      waiting.update_columns(deleted_at: 89.days.ago)
+
+      delete purge_selected_admin_users_path, params: { user_ids: [*purgeable.map(&:id), waiting.id] }
+      assert_redirected_to admin_users_path
+      assert_equal I18n.t('admin.users.purge_selected.success', count: 2, locale: :ja) +
+                   I18n.t('admin.users.selected.skipped', count: 1, locale: :ja), flash[:notice]
+      assert_empty User.where(id: purgeable.map(&:id))
+      assert User.exists?(waiting.id)
+    end
+
+    def test_選択なしまたは対象者なしでは何も変更せず警告する
+      sign_in users(:one)
+      waiting = purgeable_user!
+      waiting.update_columns(deleted_at: 89.days.ago)
+
+      [{}, { user_ids: '1' }, { user_ids: [users(:one).id, waiting.id, 0] }].each do |params|
+        SELECTED_ACTIONS.each do |verb, path, message|
+          assert_no_changes -> { User.order(:id).pluck(:id, :deleted, :deleted_at) } do
+            public_send(verb, public_send(path), params: params)
+          end
+          assert_redirected_to admin_users_path
+          assert_equal I18n.t("admin.users.#{message}.none", locale: :ja), flash[:alert]
+        end
+      end
+    end
+
+    def test_選択したユーザーへの操作は管理者だけができる
+      stale = inactive_user!
+      purgeable = purgeable_user!
+      params = { user_ids: [stale.id, purgeable.id] }
+
+      SELECTED_ACTIONS.each do |verb, path, _|
+        public_send(verb, public_send(path), params: params)
+        assert_redirected_to new_user_session_path
+      end
+
+      sign_in users(:two)
+      SELECTED_ACTIONS.each do |verb, path, _|
+        public_send(verb, public_send(path), params: params)
+        assert_response :not_found
+      end
+
+      assert_not stale.reload.deleted?
+      assert User.exists?(purgeable.id)
+    end
+
+    def test_無効化日時の列は無効化済みの行だけに日時を示す
+      sign_in users(:one)
+      waiting = purgeable_user!
+      waiting.update_columns(deleted_at: 89.days.ago)
+      active = inactive_user!
+
+      get admin_users_path
+      assert_response :success
+      assert_select 'table.admin-users__table thead th:nth-child(16)',
+                    text: I18n.t('admin.users.index.col_deactivated_at', locale: :ja)
+      assert_equal I18n.l(waiting.reload.deleted_at, format: :admin_datetime, locale: :ja), row_cells(waiting)[15]
+      assert_equal '—', row_cells(active)[15]
+    end
+
+    def test_最終サインインの列は最新のサインインを示す
+      sign_in users(:one)
+      both = inactive_user!
+      both.update_columns(current_sign_in_at: 1.day.ago, last_sign_in_at: 200.days.ago)
+      previous_only = inactive_user!
+      previous_only.update_columns(current_sign_in_at: nil, last_sign_in_at: 200.days.ago)
+
+      get admin_users_path
+      assert_response :success
+      assert_equal I18n.l(both.reload.current_sign_in_at, format: :admin_datetime, locale: :ja), row_cells(both)[12]
+      assert_equal I18n.l(previous_only.reload.last_sign_in_at, format: :admin_datetime, locale: :ja), row_cells(previous_only)[12]
+    end
+
     private
+
+    def row_cells(user)
+      row = css_select('table.admin-users__table tbody tr').find { |tr| tr.text.include?(user.email) }
+      row.css('td').map { |td| td.text.strip }
+    end
+
+    def inactive_user!
+      User.create!(
+        email: "admin-inactive-#{SecureRandom.hex(4)}@example.com",
+        password: Devise.friendly_token[0, 20]
+      ).tap { |user| Portal.where(user_id: user.id).update_all(updated_at: 91.days.ago, created_at: 91.days.ago) }
+    end
 
     def purgeable_user!
       User.create!(

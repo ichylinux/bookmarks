@@ -57,4 +57,18 @@ class TermsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/90 days/, response.body)
     assert_match(/deactivated immediately/i, response.body)
   end
+
+  def test_termsは活動がないことによる無効化と削除を説明する
+    get terms_path
+    assert_response :success
+    assert_match(/90日以上にわたり活動（.+）が確認できないアカウントについて、運営者は、活動がないことを理由にアカウントを無効化することができます。.+無効化から90日間の保持期間の経過後に完全に削除されます/, response.body)
+    assert_match(/経過後に完全に削除されます。保持期間中に利用者から申し出があれば、運営者がアカウントを復旧することがあります。利用者自身による復旧の操作はできません/, response.body)
+  end
+
+  def test_terms_en_describes_deactivation_for_inactivity
+    get terms_path, params: { locale: 'en' }
+    assert_response :success
+    assert_match(/no activity .+ for 90 days or more, the operator may deactivate it on the grounds of inactivity\..+permanently removed after a retention period of 90 days from the deactivation/, response.body)
+    assert_match(/from the deactivation\. If you ask during the retention period, the operator may restore the account\. You cannot restore the account yourself/, response.body)
+  end
 end

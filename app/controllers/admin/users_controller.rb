@@ -13,6 +13,7 @@ module Admin
 
       @filter = params[:filter].presence
       @users = scope.page(page)
+      @deactivatable_ids = User.deactivatable.where(id: @users.map(&:id)).ids
     end
 
     def confirm_purge
@@ -31,7 +32,43 @@ module Admin
       redirect_to admin_users_path, alert: t('admin.users.purge.not_purgeable')
     end
 
+    def confirm_deactivate_selected
+      load_selected_users(User.deactivatable, alert: t('admin.users.deactivate_selected.none'))
+    end
+
+    def deactivate_selected
+      redirect_with_result(:deactivate_selected, User.deactivate_inactive!(selected_user_ids))
+    end
+
+    def confirm_purge_selected
+      load_selected_users(User.purgeable, alert: t('admin.users.purge_selected.none'))
+    end
+
+    def purge_selected
+      redirect_with_result(:purge_selected, User.purge_selected!(selected_user_ids))
+    end
+
     private
+
+    def selected_user_ids
+      Array(params.permit(user_ids: [])[:user_ids]).uniq
+    end
+
+    def load_selected_users(scope, alert:)
+      @users = scope.where(id: selected_user_ids).order(:id).to_a
+      return redirect_to admin_users_path, alert: alert if @users.empty?
+
+      @skipped_count = selected_user_ids.size - @users.size
+    end
+
+    def redirect_with_result(action, count)
+      return redirect_to admin_users_path, alert: t("admin.users.#{action}.none") if count.zero?
+
+      skipped = selected_user_ids.size - count
+      message = t("admin.users.#{action}.success", count: count)
+      message += t('admin.users.selected.skipped', count: skipped) if skipped.positive?
+      redirect_to admin_users_path, notice: message
+    end
 
     def set_user
       @user = User.find(params[:id])

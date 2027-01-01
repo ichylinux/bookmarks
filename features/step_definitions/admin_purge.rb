@@ -33,3 +33,20 @@ end
   assert_not page.has_content?(PURGE_E2E_EMAIL), '削除後はテストユーザーが一覧に表示されないはずです'
   assert_not User.exists?(email: PURGE_E2E_EMAIL), 'ユーザー行がDBから削除されているはずです'
 end
+
+もし /^完全削除対象のテストユーザーを選択して完全削除の確認ページを開きます。$/ do
+  u = User.find_by!(email: PURGE_E2E_EMAIL)
+  check "user_ids_#{u.id}"
+  click_button I18n.t('admin.users.index.purge_selected_button', locale: :ja)
+  assert page.has_css?('h1', text: I18n.t('admin.users.confirm_purge_selected.title', locale: :ja)),
+         '完全削除の確認ページが表示されるはずです'
+  assert page.has_content?(PURGE_E2E_EMAIL), '対象ユーザーのメールが確認ページに表示されるはずです'
+  capture
+end
+
+もし /^選択したユーザーの完全削除を実行します。$/ do
+  click_button I18n.t('admin.users.confirm_purge_selected.submit', locale: :ja)
+  assert page.has_content?(I18n.t('admin.users.purge_selected.success', count: 1, locale: :ja)),
+         '完全削除の完了メッセージが表示されるはずです'
+  capture
+end

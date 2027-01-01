@@ -36,3 +36,26 @@ end
 ensure
   @inactive_admin_user&.delete
 end
+
+もし /^作成したテストユーザーを選択して無効化の確認ページを開きます。$/ do
+  check "user_ids_#{@inactive_admin_user.id}"
+  click_button I18n.t('admin.users.index.deactivate_selected_button', locale: :ja)
+  assert page.has_css?('h1', text: I18n.t('admin.users.confirm_deactivate_selected.title', locale: :ja)),
+         '無効化の確認ページが表示されるはずです'
+  assert page.has_content?(@inactive_admin_user.email), '対象ユーザーのメールが確認ページに表示されるはずです'
+  capture
+end
+
+もし /^無効化を実行します。$/ do
+  click_button I18n.t('admin.users.confirm_deactivate_selected.submit', locale: :ja)
+  capture
+end
+
+ならば /^作成したテストユーザーが無効化される$/ do
+  assert page.has_content?(I18n.t('admin.users.deactivate_selected.success', count: 1, locale: :ja)),
+         '無効化の完了メッセージが表示されるはずです'
+  assert page.has_no_css?("#user_ids_#{@inactive_admin_user.id}"), '無効化したユーザーは再度選択できないはずです'
+  assert @inactive_admin_user.reload.deleted?, 'ユーザーが無効化されているはずです'
+ensure
+  @inactive_admin_user&.delete
+end

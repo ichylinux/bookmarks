@@ -95,6 +95,12 @@ Rails.application.routes.draw do
 
   namespace :admin do
     resources :users, only: %i[index destroy] do
+      collection do
+        get :confirm_deactivate_selected
+        patch :deactivate_selected
+        get :confirm_purge_selected
+        delete :purge_selected
+      end
       member do
         get :confirm_purge
       end

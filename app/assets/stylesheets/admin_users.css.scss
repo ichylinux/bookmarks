@@ -24,8 +24,8 @@
   &__table {
     th:nth-child(1),
     td:nth-child(1),
-    th:nth-child(4),
-    td:nth-child(4),
+    th:nth-child(2),
+    td:nth-child(2),
     th:nth-child(5),
     td:nth-child(5),
     th:nth-child(6),
@@ -43,7 +43,11 @@
     th:nth-child(12),
     td:nth-child(12),
     th:nth-child(13),
-    td:nth-child(13) {
+    td:nth-child(13),
+    th:nth-child(14),
+    td:nth-child(14),
+    th:nth-child(16),
+    td:nth-child(16) {
       text-align: center;
     }
   }

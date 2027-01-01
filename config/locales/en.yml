@@ -223,8 +223,13 @@ en:
         col_last_sign_in_at: Last sign-in
         col_created_at: Created at
         col_updated_at: Updated at
+        col_deactivated_at: Deactivated at
         col_actions: Actions
         purge_button: Purge
+        col_select: 'Select'
+        select_user: 'Select "%{email}"'
+        deactivate_selected_button: 'Deactivate selected users'
+        purge_selected_button: 'Purge selected users'
       confirm_purge:
         title: Permanently delete user
         body: 'Permanently delete all data for "%{email}". This cannot be undone.'
@@ -233,6 +238,25 @@ en:
       purge:
         success: User permanently deleted.
         not_purgeable: This user is not eligible for permanent deletion.
+      confirm_deactivate_selected:
+        title: 'Deactivate users'
+        body: 'The users below will be deactivated (%{count} in total). They will no longer be able to sign in, and can be permanently deleted 90 days after deactivation.'
+        submit: 'Deactivate'
+        cancel: 'Cancel'
+      confirm_purge_selected:
+        title: 'Permanently delete selected users'
+        body: 'The users below and all their data will be permanently deleted (%{count} in total). This cannot be undone.'
+        submit: 'Permanently delete'
+        cancel: 'Cancel'
+      deactivate_selected:
+        success: 'Users deactivated: %{count}.'
+        none: 'No users eligible for deactivation were selected.'
+      purge_selected:
+        success: 'Users permanently deleted: %{count}.'
+        none: 'No users eligible for permanent deletion were selected.'
+      selected:
+        excluded: 'Excluded because they are not eligible: %{count}.'
+        skipped: ' Left unchanged because they are not eligible: %{count}.'
     x_api_usages:
       index:
         title: X API Usage
@@ -824,7 +848,7 @@ en:
           body: "When you sign in with X, the email address provided by X is used for account identification. Your email address is used solely for internal account identification and is never used for marketing or shared with third parties.\n\nIf X does not provide an email address, an alternative identifier is generated automatically. If a real email address becomes available later, the account information is updated."
         data_retention:
           heading: Data Retention
-          body: "Your data is retained for as long as your account is active.\n\nWhen you delete your account from the settings page, your account is deactivated immediately and you can no longer sign in or use the service. Your account information (email address, display name, OAuth identifiers, and related data such as bookmarks and feed settings) is retained on our servers for up to 90 days from your deletion request. During this retention period you cannot access or restore your account yourself, and your data is not used to provide the service. If the operator determines that deletion was accidental, the account may be restored during the retention period. After 90 days, all retained data is permanently erased.\n\nThis is a personal-use service. You retain full control of your data and can delete your account at any time from the settings page."
+          body: "Your data is retained for as long as your account is active.\n\nWhen you delete your account from the settings page, your account is deactivated immediately and you can no longer sign in or use the service. Your account information (email address, display name, OAuth identifiers, and related data such as bookmarks and feed settings) is retained on our servers for up to 90 days from your deletion request. During this retention period you cannot access or restore your account yourself, and your data is not used to provide the service. If the operator determines that deletion was accidental, the account may be restored during the retention period. After 90 days, all retained data is permanently erased.\n\nThe operator may deactivate an account that has shown no activity (such as signing in or updating data) for 90 days or more. In that case as well, your account information and related data are retained on our servers for 90 days from the deactivation and then permanently erased. During this period your data is handled in the same way as when you delete your account yourself. However, for an account deactivated for inactivity, the operator may restore it if you ask during the retention period. You cannot restore the account yourself.\n\nThis is a personal-use service. You retain full control of your data and can delete your account at any time from the settings page."
         contact:
           heading: Contact
           body: "For privacy-related inquiries, please send a direct message to @ichylinux on X (formerly Twitter)."
@@ -840,4 +864,4 @@ en:
           body: "This service is provided on an as-is basis. While we aim for continuous availability, the service may be temporarily unavailable due to maintenance, outages, or other reasons.\n\nThe operator accepts no liability for damages arising from service interruptions, data loss, or unavailability. We recommend backing up important data regularly."
         termination:
           heading: Account Termination
-          body: "You may delete your account at any time from the settings page. When you request deletion, your account is deactivated immediately and you can no longer sign in or use the service. Your account information (email address, display name, OAuth identifiers, and related data) is retained on our servers for up to 90 days from your request and then permanently removed. You cannot restore your account yourself during the retention period. If the operator determines that deletion was accidental, the account may be restored during the retention period.\n\nIf a violation of these terms is identified, the operator may suspend or delete an account without prior notice."
+          body: "You may delete your account at any time from the settings page. When you request deletion, your account is deactivated immediately and you can no longer sign in or use the service. Your account information (email address, display name, OAuth identifiers, and related data) is retained on our servers for up to 90 days from your request and then permanently removed. You cannot restore your account yourself during the retention period. If the operator determines that deletion was accidental, the account may be restored during the retention period.\n\nIf an account has shown no activity (such as signing in or updating data) for 90 days or more, the operator may deactivate it on the grounds of inactivity. You can no longer sign in to or use the service with a deactivated account, and its account information and related data are permanently removed after a retention period of 90 days from the deactivation. If you ask during the retention period, the operator may restore the account. You cannot restore the account yourself.\n\nIf a violation of these terms is identified, the operator may suspend or delete an account without prior notice."

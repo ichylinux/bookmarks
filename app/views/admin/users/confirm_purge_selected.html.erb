@@ -1,0 +1,16 @@
+<section class="admin-users admin-users--confirm-purge-selected" aria-labelledby="admin-users-confirm-purge-selected-heading">
+  <h1 id="admin-users-confirm-purge-selected-heading"><%= t('.title') %></h1>
+
+  <p><%= t('.body', count: @users.size) %></p>
+  <%= render 'selected_users', users: @users, skipped_count: @skipped_count %>
+
+  <%= form_tag purge_selected_admin_users_path, method: :delete, data: { turbo: false } do %>
+    <% @users.each do |user| %>
+      <%= hidden_field_tag 'user_ids[]', user.id, id: nil %>
+    <% end %>
+    <p>
+      <%= submit_tag t('.submit') %>
+      <%= link_to t('.cancel'), admin_users_path %>
+    </p>
+  <% end %>
+</section>

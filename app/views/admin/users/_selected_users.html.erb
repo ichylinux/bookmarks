@@ -1,0 +1,8 @@
+<% if skipped_count.positive? %>
+  <p><%= t('admin.users.selected.excluded', count: skipped_count) %></p>
+<% end %>
+<ul class="admin-users__selected">
+  <% users.each do |user| %>
+    <li><%= ["ID #{user.id}", user.email, user.x_user_name.presence].compact.join(' / ') %></li>
+  <% end %>
+</ul>

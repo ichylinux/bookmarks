@@ -114,4 +114,40 @@ class UserPurgeTest < ActiveSupport::TestCase
       assert_equal 0, associated_counts(user_id)[table], "expected no #{table} rows after purge"
     end
   end
+
+  def test_purge_selected_deletes_only_purgeable_users
+    eligible = purge_test_user(deleted_at: 91.days.ago)
+    unselected = purge_test_user(deleted_at: 91.days.ago)
+    waiting = purge_test_user(deleted_at: 89.days.ago)
+    active = users(:two)
+    [eligible, waiting, active].each { |u| seed_associated_records!(u) }
+    kept_counts = [waiting, active].map { |u| associated_counts(u.id) }
+
+    assert_equal 1, User.purge_selected!([eligible, waiting, active].map(&:id))
+
+    assert_not User.exists?(eligible.id)
+    assert associated_counts(eligible.id).values.all?(&:zero?)
+    assert_equal 3, User.where(id: [unselected.id, waiting.id, active.id]).count
+    assert_equal kept_counts, [waiting, active].map { |u| associated_counts(u.id) }
+  end
+
+  def test_purge_selected_rolls_back_everyone_when_one_fails
+    first = purge_test_user(deleted_at: 91.days.ago)
+    second = purge_test_user(deleted_at: 91.days.ago)
+    original = User.instance_method(:purge!)
+    failing_id = second.id
+
+    begin
+      User.define_method(:purge!) do
+        raise 'boom' if id == failing_id
+
+        original.bind_call(self)
+      end
+      assert_raises(RuntimeError) { User.purge_selected!([first.id, second.id]) }
+    ensure
+      User.define_method(:purge!, original)
+    end
+
+    assert_equal 2, User.where(id: [first.id, second.id]).count
+  end
 end

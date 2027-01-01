@@ -11,55 +11,70 @@
                 admin_users_path(filter: inactive_filter),
                 class: "admin-users__filter-link#{' admin-users__filter-link--active' if @filter == inactive_filter}" %>
   </nav>
-  <div class="admin-users__table-scroll">
-    <table class="admin-users__table">
-      <thead>
-        <tr>
-          <th scope="col"><%= t('.col_id') %></th>
-          <th scope="col"><%= t('.col_email') %></th>
-          <th scope="col"><%= t('.col_x_user_name') %></th>
-          <th scope="col"><%= t('.col_admin_flag') %></th>
-          <th scope="col"><%= t('.col_bookmarks_count') %></th>
-          <th scope="col"><%= t('.col_feeds_count') %></th>
-          <th scope="col"><%= t('.col_notes_count') %></th>
-          <th scope="col"><%= t('.col_todos_count') %></th>
-          <th scope="col"><%= t('.col_portals_count') %></th>
-          <th scope="col"><%= t('.col_x_accounts_count') %></th>
-          <th scope="col"><%= t('.col_mastodon_accounts_count') %></th>
-          <th scope="col"><%= t('.col_last_sign_in_at') %></th>
-          <th scope="col"><%= t('.col_created_at') %></th>
-          <th scope="col"><%= t('.col_updated_at') %></th>
-          <th scope="col"><%= t('.col_actions') %></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @users.each do |user| %>
+  <%= form_tag confirm_deactivate_selected_admin_users_path, method: :get, enforce_utf8: false, data: { turbo: false } do %>
+    <p>
+      <%= submit_tag t('.deactivate_selected_button'), name: nil %>
+      <%= submit_tag t('.purge_selected_button'), name: nil, formaction: confirm_purge_selected_admin_users_path %>
+    </p>
+    <div class="admin-users__table-scroll">
+      <table class="admin-users__table">
+        <thead>
           <tr>
-            <td><%= user.id %></td>
-            <td><%= user.email %></td>
-            <td><%= user.x_user_name %></td>
-            <td><%= user.admin? ? '✓' : '—' %></td>
-            <td><%= user.bookmarks_count %></td>
-            <td><%= user.feeds_count %></td>
-            <td><%= user.notes_count %></td>
-            <td><%= user.todos_count %></td>
-            <td><%= user.portals_count %></td>
-            <td><%= user.x_accounts_count %></td>
-            <td><%= user.mastodon_accounts_count %></td>
-            <td><%= user.last_sign_in_at ? l(user.last_sign_in_at, format: :admin_datetime) : '—' %></td>
-            <td><%= l(user.created_at, format: :admin_datetime) %></td>
-            <td><%= l(user.updated_at, format: :admin_datetime) %></td>
-            <td>
-              <% if user.purgeable? %>
-                <%= link_to t('.purge_button'), confirm_purge_admin_user_path(user) %>
-              <% else %>
-                —
-              <% end %>
-            </td>
+            <th scope="col"><%= t('.col_select') %></th>
+            <th scope="col"><%= t('.col_id') %></th>
+            <th scope="col"><%= t('.col_email') %></th>
+            <th scope="col"><%= t('.col_x_user_name') %></th>
+            <th scope="col"><%= t('.col_admin_flag') %></th>
+            <th scope="col"><%= t('.col_bookmarks_count') %></th>
+            <th scope="col"><%= t('.col_feeds_count') %></th>
+            <th scope="col"><%= t('.col_notes_count') %></th>
+            <th scope="col"><%= t('.col_todos_count') %></th>
+            <th scope="col"><%= t('.col_portals_count') %></th>
+            <th scope="col"><%= t('.col_x_accounts_count') %></th>
+            <th scope="col"><%= t('.col_mastodon_accounts_count') %></th>
+            <th scope="col"><%= t('.col_last_sign_in_at') %></th>
+            <th scope="col"><%= t('.col_created_at') %></th>
+            <th scope="col"><%= t('.col_updated_at') %></th>
+            <th scope="col"><%= t('.col_deactivated_at') %></th>
+            <th scope="col"><%= t('.col_actions') %></th>
           </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody>
+          <% @users.each do |user| %>
+            <tr>
+              <td>
+                <% if user.purgeable? || @deactivatable_ids.include?(user.id) %>
+                  <%= check_box_tag 'user_ids[]', user.id, false, id: "user_ids_#{user.id}", 'aria-label': t('.select_user', email: user.email) %>
+                <% end %>
+              </td>
+              <td><%= user.id %></td>
+              <td><%= user.email %></td>
+              <td><%= user.x_user_name %></td>
+              <td><%= user.admin? ? '✓' : '—' %></td>
+              <td><%= user.bookmarks_count %></td>
+              <td><%= user.feeds_count %></td>
+              <td><%= user.notes_count %></td>
+              <td><%= user.todos_count %></td>
+              <td><%= user.portals_count %></td>
+              <td><%= user.x_accounts_count %></td>
+              <td><%= user.mastodon_accounts_count %></td>
+              <% signed_in_at = user.current_sign_in_at || user.last_sign_in_at %>
+              <td><%= signed_in_at ? l(signed_in_at, format: :admin_datetime) : '—' %></td>
+              <td><%= l(user.created_at, format: :admin_datetime) %></td>
+              <td><%= l(user.updated_at, format: :admin_datetime) %></td>
+              <td><%= user.deleted_at ? l(user.deleted_at, format: :admin_datetime) : '—' %></td>
+              <td>
+                <% if user.purgeable? %>
+                  <%= link_to t('.purge_button'), confirm_purge_admin_user_path(user) %>
+                <% else %>
+                  —
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
   <%= paginate @users if @users.total_pages > 1 %>
 </section>
