@@ -719,8 +719,8 @@ ja:
       empty: 1件も登録されていません。
       actions: 操作
       hidden: 非表示
-      hide: 非表示にする
-      unhide: 再表示する
+      hide: 非表示
+      unhide: 再表示
     form:
       fetch_from_feed: フィードから取得
       feed_url_required: フィードURLを先に入力してください。
@@ -734,8 +734,8 @@ ja:
       empty: Mastodonアカウントが1件も登録されていません。
       actions: 操作
       hidden: 非表示
-      hide: 非表示にする
-      unhide: 再表示する
+      hide: 非表示
+      unhide: 再表示
     form:
       profile_url_placeholder: "例: https://ruby.social/@username"
       submit_create: 登録

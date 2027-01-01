@@ -87,7 +87,7 @@ class MastodonAccountsControllerTest < ActionDispatch::IntegrationTest
     sign_in user
     get mastodon_accounts_path
     assert_select 'tr.mastodon-account-hidden', count: 0
-    hide_path = css_select('table.mastodon_accounts a').find { |a| a.text == '非表示にする' }['href']
+    hide_path = css_select('table.mastodon_accounts a').find { |a| a.text == '非表示' }['href']
 
     patch hide_path
     assert_redirected_to mastodon_accounts_path
@@ -100,7 +100,7 @@ class MastodonAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'tr.mastodon-account-hidden', count: 1 do
       assert_select 'div.profile_url', text: account.profile_url
       assert_select '.mastodon-account-hidden-label', text: '非表示'
-      assert_select 'a', text: '再表示する'
+      assert_select 'a', text: '再表示'
       assert_select 'a', text: '編集'
       assert_select 'a', text: '削除'
     end

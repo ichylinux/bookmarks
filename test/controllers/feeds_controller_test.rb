@@ -252,7 +252,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     sign_in user
     get feeds_path
     assert_select 'tr.feed-hidden', count: 0
-    hide_path = css_select('td.feeds-action a').find { |a| a.text == '非表示にする' }['href']
+    hide_path = css_select('td.feeds-action a').find { |a| a.text == '非表示' }['href']
 
     patch hide_path
     assert_redirected_to feeds_path
@@ -265,7 +265,7 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     assert_select 'tr.feed-hidden', count: 1 do
       assert_select '.feed-title', text: feed.title
       assert_select '.feed-hidden-label', text: '非表示'
-      assert_select 'a', text: '再表示する'
+      assert_select 'a', text: '再表示'
       assert_select 'a', text: '編集'
       assert_select 'a', text: '削除'
     end
