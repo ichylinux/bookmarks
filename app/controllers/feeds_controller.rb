@@ -93,7 +93,7 @@ class FeedsController < ApplicationController
   end
 
   def feed_params
-    ret = params.require(:feed).permit(:title, :feed_url, :display_count)
+    ret = params.require(:feed).permit(:title, :feed_url, :display_count, :hidden)
 
     ret.merge!(user_id: current_user.id)
 

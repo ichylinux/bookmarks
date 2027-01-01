@@ -62,6 +62,22 @@ table.feeds div.feed_url {
   overflow-wrap: anywhere;
 }
 
+// ガジェットから非表示にしたフィード: 操作リンクは薄くしない
+table.feeds tr.feed-hidden .feed-title,
+table.feeds tr.feed-hidden td.center,
+table.feeds tr.feed-hidden div.feed_url {
+  opacity: 0.6;
+}
+
+.feed-hidden-label {
+  display: inline-block;
+  padding: 0 0.5em;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
 @media (max-width: 480px) {
   .feeds-table-scroll {
     margin-left: -10px;

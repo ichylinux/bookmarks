@@ -12,16 +12,22 @@
           <th><%= Feed.human_attribute_name :title %></th>
           <th class="center"><%= Feed.human_attribute_name :display_count %></th>
           <th><%= Feed.human_attribute_name :feed_url %></th>
-          <th colspan="2"><%= t('feeds.index.actions') %></th>
+          <th colspan="3"><%= t('feeds.index.actions') %></th>
         </tr>
       </thead>
       <tbody>
         <% @feeds.each do |feed| %>
-          <tr>
-            <td><%= feed.title %></td>
+          <tr class="<%= 'feed-hidden' if feed.hidden? %>">
+            <td>
+              <span class="feed-title"><%= feed.title %></span>
+              <% if feed.hidden? %>
+                <span class="feed-hidden-label"><%= t('feeds.index.hidden') %></span>
+              <% end %>
+            </td>
             <td class="center"><%= feed.display_count %></td>
             <td><div class="feed_url"><%= safe_link_to feed.feed_url, feed.feed_url, target: '_blank', rel: 'noopener noreferrer' %></div></td>
             <td class="feeds-action"><%= link_to t('actions.edit'), edit_feed_path(feed) %></td>
+            <td class="feeds-action"><%= link_to feed.hidden? ? t('feeds.index.unhide') : t('feeds.index.hide'), feed_path(feed, feed: { hidden: !feed.hidden? }), method: 'patch' %></td>
             <td class="feeds-action"><%= link_to t('actions.delete'), feed_path(feed), method: 'delete', confirm: t('messages.confirm_delete', name: feed.title) %></td>
           </tr>
         <% end %>

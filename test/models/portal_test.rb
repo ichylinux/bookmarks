@@ -28,6 +28,14 @@ class PortalTest < ActiveSupport::TestCase
     columns.each { |c| assert_kind_of Array, c }
   end
 
+  def test_非表示のフィードはガジェットに含まれない
+    feed = feed_of(user)
+    assert_includes Portal.find(portal.id).portal_columns.flatten.map(&:gadget_id), feed.gadget_id
+
+    feed.update!(hidden: true)
+    assert_not_includes Portal.find(portal.id).portal_columns.flatten.map(&:gadget_id), feed.gadget_id
+  end
+
   def test_column_no超過のPortalLayoutはスキップされる
     user.preference.update_columns(portal_column_count: 3)
     # Create a PortalLayout record at column_no=3 (index 3 is out of range for 3-column layout)

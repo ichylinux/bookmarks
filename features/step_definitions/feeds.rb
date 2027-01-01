@@ -143,3 +143,34 @@ end
   assert_selector("#{gadget_sel} .gadget-title-text a", exact_text: title, wait: 5)
   capture
 end
+
+もし /^フィード管理画面を開きます。$/ do
+  visit feeds_path
+  assert has_selector?('table.feeds')
+  capture
+end
+
+もし /^フィード一覧の "([^"]*)" をクリックします。$/ do |action|
+  within('table.feeds') { click_link(action, exact: true) }
+  # 切り替え後は逆の操作が表示される。反映を待ってから次へ進む
+  assert has_no_link?(action, exact: true), "#{action.inspect} をクリックしても表示が切り替わりません"
+  capture
+end
+
+ならば /^フィードは非表示として一覧に残っています。$/ do
+  assert has_selector?('table.feeds tr.feed-hidden .feed-hidden-label', exact_text: '非表示', count: 1)
+  capture
+end
+
+ならば /^ルートページにフィードガジェットは表示されません。$/ do
+  visit root_path
+  assert has_selector?('.gadget')
+  assert has_no_selector?('.gadget[id^="feed_"]', visible: :all)
+  capture
+end
+
+ならば /^ルートページにフィードガジェットが表示されます。$/ do
+  visit root_path
+  assert has_selector?('.gadget[id^="feed_"]', count: 1)
+  capture
+end

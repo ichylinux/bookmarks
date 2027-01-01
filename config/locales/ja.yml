@@ -718,6 +718,9 @@ ja:
       add: 追加
       empty: 1件も登録されていません。
       actions: 操作
+      hidden: 非表示
+      hide: 非表示にする
+      unhide: 再表示する
     form:
       fetch_from_feed: フィードから取得
       feed_url_required: フィードURLを先に入力してください。

@@ -6,6 +6,8 @@ class Feed < ApplicationRecord
   include FeedConst
   include Crud::ByUser
 
+  scope :not_hidden, -> { where(hidden: false) }
+
   before_save :set_display_count
 
   def feed

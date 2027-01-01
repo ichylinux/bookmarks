@@ -247,6 +247,71 @@ class FeedsControllerTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
+  def test_一覧から非表示にするとガジェットから消え一覧には残る
+    feed = feed_of(user)
+    sign_in user
+    get feeds_path
+    assert_select 'tr.feed-hidden', count: 0
+    hide_path = css_select('td.feeds-action a').find { |a| a.text == '非表示にする' }['href']
+
+    patch hide_path
+    assert_redirected_to feeds_path
+    assert feed.reload.hidden?
+    assert_not feed.deleted?
+    assert_equal 'slashdot.jp', feed.title
+    assert_equal 'http://slashdot.jp/slashdotjp.rss', feed.feed_url
+
+    follow_redirect!
+    assert_select 'tr.feed-hidden', count: 1 do
+      assert_select '.feed-title', text: feed.title
+      assert_select '.feed-hidden-label', text: '非表示'
+      assert_select 'a', text: '再表示する'
+      assert_select 'a', text: '編集'
+      assert_select 'a', text: '削除'
+    end
+
+    get root_path
+    assert_response :success
+    assert_select "#feed_#{feed.id}", count: 0
+  end
+
+  def test_一覧から再表示するとガジェットに戻る
+    feed = feed_of(user)
+    feed.update!(hidden: true)
+    user.preference.update!(locale: 'en')
+    sign_in user
+    get feeds_path
+    assert_select '.feed-hidden-label', text: 'Hidden'
+    unhide_path = css_select('td.feeds-action a').find { |a| a.text == 'Show again' }['href']
+
+    patch unhide_path
+    assert_redirected_to feeds_path
+    assert_not feed.reload.hidden?
+
+    get root_path
+    assert_select "#feed_#{feed.id}", count: 1
+  end
+
+  def test_非表示のフィードを編集しても非表示のまま
+    feed = feed_of(user)
+    feed.update!(hidden: true)
+    sign_in user
+    patch feed_path(feed), params: { feed: feed_params }
+
+    assert_redirected_to feeds_path
+    assert_equal 'Test Feed', feed.reload.title
+    assert feed.hidden?
+  end
+
+  def test_他人のフィードは非表示にできない
+    feed = Feed.where('user_id <> ?', user).first
+    sign_in user
+    patch feed_path(feed), params: { feed: { hidden: true } }
+
+    assert_response :not_found
+    assert_not feed.reload.hidden?
+  end
+
   def test_通常の更新は一覧へリダイレクトする
     feed = feed_of(user)
     sign_in user

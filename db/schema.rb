@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_120001) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_02_120000) do
   create_table "bookmarklets", charset: "utf8mb4", collation: "utf8mb4_general_ci", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "title", null: false
@@ -41,6 +41,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_120001) do
     t.datetime "created_at"
     t.datetime "updated_at"
     t.integer "display_count", default: 5, null: false
+    t.boolean "hidden", default: false, null: false
     t.index ["user_id"], name: "fk_rails_36f9216dc2"
   end
 
