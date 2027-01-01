@@ -733,6 +733,9 @@ ja:
       add: 追加
       empty: Mastodonアカウントが1件も登録されていません。
       actions: 操作
+      hidden: 非表示
+      hide: 非表示にする
+      unhide: 再表示する
     form:
       profile_url_placeholder: "例: https://ruby.social/@username"
       submit_create: 登録

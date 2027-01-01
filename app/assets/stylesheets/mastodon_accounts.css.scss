@@ -1,0 +1,14 @@
+// ガジェットから非表示にしたアカウント: 操作リンクは薄くしない
+table.mastodon_accounts tr.mastodon-account-hidden div.profile_url,
+table.mastodon_accounts tr.mastodon-account-hidden td.center {
+  opacity: 0.6;
+}
+
+.mastodon-account-hidden-label {
+  display: inline-block;
+  padding: 0 0.5em;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 0.85em;
+  white-space: nowrap;
+}

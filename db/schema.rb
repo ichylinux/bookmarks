@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_02_120000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_02_130000) do
   create_table "bookmarklets", charset: "utf8mb4", collation: "utf8mb4_general_ci", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "title", null: false
@@ -54,6 +54,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_02_120000) do
     t.boolean "deleted", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "hidden", default: false, null: false
     t.index ["user_id"], name: "index_mastodon_accounts_on_user_id"
   end
 

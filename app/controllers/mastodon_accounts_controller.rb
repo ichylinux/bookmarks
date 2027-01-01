@@ -91,7 +91,7 @@ class MastodonAccountsController < ApplicationController
   end
 
   def mastodon_account_params
-    ret = params.require(:mastodon_account).permit(:profile_url, :display_count)
+    ret = params.require(:mastodon_account).permit(:profile_url, :display_count, :hidden)
     ret.merge!(user_id: current_user.id)
   end
 end

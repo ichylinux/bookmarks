@@ -9,14 +9,23 @@
     <tr>
       <th><%= MastodonAccount.human_attribute_name :profile_url %></th>
       <th><%= MastodonAccount.human_attribute_name :display_count %></th>
-      <th colspan="2"><%= t('mastodon_accounts.index.actions') %></th>
+      <th colspan="3"><%= t('mastodon_accounts.index.actions') %></th>
     </tr>
 
     <% @mastodon_accounts.each do |account| %>
-      <tr>
-        <td><div class="profile_url"><%= account.profile_url %></div></td>
+      <tr class="<%= 'mastodon-account-hidden' if account.hidden? %>">
+        <td>
+          <div class="profile_url"><%= account.profile_url %></div>
+          <% if account.hidden? %>
+            <span class="mastodon-account-hidden-label"><%= t('mastodon_accounts.index.hidden') %></span>
+          <% end %>
+        </td>
         <td class="center"><%= account.display_count %></td>
         <td><%= link_to t('actions.edit'), edit_mastodon_account_path(account) %></td>
+        <td>
+          <%= link_to account.hidden? ? t('mastodon_accounts.index.unhide') : t('mastodon_accounts.index.hide'),
+                mastodon_account_path(account, mastodon_account: { hidden: !account.hidden? }), method: 'patch' %>
+        </td>
         <td>
           <%= link_to t('actions.delete'), mastodon_account_path(account), method: 'delete',
                 confirm: t('messages.confirm_delete', name: account.profile_url) %>

@@ -28,6 +28,7 @@ class CssArchitectureContractTest < ActiveSupport::TestCase
     devise
     feeds
     landing
+    mastodon_accounts
     preferences
     todos
     welcome
@@ -46,7 +47,7 @@ class CssArchitectureContractTest < ActiveSupport::TestCase
   end
 
   # ARCH-01 + ARCH-02
-  # Each of the 9 non-theme SCSS files must have zero occurrences of
+  # Each of the non-theme SCSS files must have zero occurrences of
   # .modern, .classic, or .simple selectors.
   test 'non-theme scss files contain no theme-specific class selectors' do
     violations = []

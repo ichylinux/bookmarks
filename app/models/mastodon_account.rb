@@ -9,6 +9,8 @@ class MastodonAccount < ApplicationRecord
 
   belongs_to :user
 
+  scope :not_hidden, -> { where(hidden: false) }
+
   before_validation :parse_profile_url
   before_save :set_display_count
 

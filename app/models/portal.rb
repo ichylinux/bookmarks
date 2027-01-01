@@ -80,7 +80,7 @@ class Portal < ApplicationRecord
       ret[f.gadget_id] = f
     end
 
-    MastodonAccount.where(user_id: user.id).not_deleted.each do |m|
+    MastodonAccount.where(user_id: user.id).not_deleted.not_hidden.each do |m|
       ret[m.gadget_id] = m
     end
 

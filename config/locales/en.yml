@@ -733,6 +733,9 @@ en:
       add: Add
       empty: No Mastodon accounts have been added.
       actions: Actions
+      hidden: Hidden
+      hide: Hide
+      unhide: Show again
     form:
       profile_url_placeholder: "e.g. https://ruby.social/@username"
       submit_create: Create

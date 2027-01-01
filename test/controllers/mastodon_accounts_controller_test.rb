@@ -82,6 +82,73 @@ class MastodonAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 10, account.reload.display_count
   end
 
+  def test_一覧から非表示にするとガジェットから消え一覧には残る
+    account = mastodon_account_of(user.id)
+    sign_in user
+    get mastodon_accounts_path
+    assert_select 'tr.mastodon-account-hidden', count: 0
+    hide_path = css_select('table.mastodon_accounts a').find { |a| a.text == '非表示にする' }['href']
+
+    patch hide_path
+    assert_redirected_to mastodon_accounts_path
+    assert account.reload.hidden?
+    assert_not account.deleted?
+    assert_equal 'https://ruby.social/@FastRuby', account.profile_url
+    assert_equal 5, account.display_count
+
+    follow_redirect!
+    assert_select 'tr.mastodon-account-hidden', count: 1 do
+      assert_select 'div.profile_url', text: account.profile_url
+      assert_select '.mastodon-account-hidden-label', text: '非表示'
+      assert_select 'a', text: '再表示する'
+      assert_select 'a', text: '編集'
+      assert_select 'a', text: '削除'
+    end
+
+    get root_path
+    assert_response :success
+    assert_select "##{account.gadget_id}", count: 0
+  end
+
+  def test_一覧から再表示するとガジェットに戻る
+    account = mastodon_account_of(user.id)
+    account.update!(hidden: true)
+    user.preference.update!(locale: 'en')
+    sign_in user
+    get mastodon_accounts_path
+    assert_select '.mastodon-account-hidden-label', text: 'Hidden'
+    unhide_path = css_select('table.mastodon_accounts a').find { |a| a.text == 'Show again' }['href']
+
+    patch unhide_path
+    assert_redirected_to mastodon_accounts_path
+    assert_not account.reload.hidden?
+    follow_redirect!
+    assert_select 'table.mastodon_accounts a', text: 'Hide', count: 1
+
+    get root_path
+    assert_select "##{account.gadget_id}", count: 1
+  end
+
+  def test_非表示のアカウントを編集しても非表示のまま
+    account = mastodon_account_of(user.id)
+    account.update!(hidden: true)
+    sign_in user
+    patch mastodon_account_path(account), params: { mastodon_account: mastodon_account_params }
+
+    assert_redirected_to mastodon_accounts_path
+    assert_equal 7, account.reload.display_count
+    assert account.hidden?
+  end
+
+  def test_他人のアカウントは非表示にできない
+    other = mastodon_accounts(:two)
+    sign_in user
+    patch mastodon_account_path(other), params: { mastodon_account: { hidden: true } }
+
+    assert_response :not_found
+    assert_not other.reload.hidden?
+  end
+
   def test_削除でソフトデリートされる
     account = mastodon_account_of(user.id)
     sign_in user
