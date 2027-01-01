@@ -1,7 +1,7 @@
 require 'test_helper'
 
 # Regression guard: User lifecycle uses soft-delete (destroy_account!) and explicit
-# purge! (delete_all in a transaction). dependent: :destroy / :delete_all on associations
+# purge! (delete_all, in the controller's transaction). dependent: :destroy / :delete_all on associations
 # would cascade physical deletes from accidental user.destroy calls.
 class ActiveRecordDependentContractTest < ActiveSupport::TestCase
   FORBIDDEN_DEPENDENT = /

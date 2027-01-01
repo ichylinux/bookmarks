@@ -130,24 +130,4 @@ class UserPurgeTest < ActiveSupport::TestCase
     assert_equal 3, User.where(id: [unselected.id, waiting.id, active.id]).count
     assert_equal kept_counts, [waiting, active].map { |u| associated_counts(u.id) }
   end
-
-  def test_purge_selected_rolls_back_everyone_when_one_fails
-    first = purge_test_user(deleted_at: 91.days.ago)
-    second = purge_test_user(deleted_at: 91.days.ago)
-    original = User.instance_method(:purge!)
-    failing_id = second.id
-
-    begin
-      User.define_method(:purge!) do
-        raise 'boom' if id == failing_id
-
-        original.bind_call(self)
-      end
-      assert_raises(RuntimeError) { User.purge_selected!([first.id, second.id]) }
-    ensure
-      User.define_method(:purge!, original)
-    end
-
-    assert_equal 2, User.where(id: [first.id, second.id]).count
-  end
 end

@@ -26,7 +26,9 @@ module Admin
         return
       end
 
-      @user.purge!
+      @user.transaction do
+        @user.purge!
+      end
       redirect_to admin_users_path, notice: t('admin.users.purge.success')
     rescue User::NotPurgeableError
       redirect_to admin_users_path, alert: t('admin.users.purge.not_purgeable')
@@ -45,7 +47,10 @@ module Admin
     end
 
     def purge_selected
-      redirect_with_result(:purge_selected, User.purge_selected!(selected_user_ids))
+      count = User.transaction do
+        User.purge_selected!(selected_user_ids)
+      end
+      redirect_with_result(:purge_selected, count)
     end
 
     private

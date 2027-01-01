@@ -273,6 +273,36 @@ module Admin
       assert User.exists?(waiting.id)
     end
 
+    def test_完全削除の途中で失敗すると全員が残る
+      sign_in users(:one)
+      first = purgeable_user!
+      second = purgeable_user!
+      portals = Portal.where(user_id: [first.id, second.id]).count
+
+      failing_delete_of(second) do
+        assert_raises(RuntimeError) do
+          delete purge_selected_admin_users_path, params: { user_ids: [first.id, second.id] }
+        end
+      end
+
+      assert_equal 2, User.where(id: [first.id, second.id]).count
+      assert_equal portals, Portal.where(user_id: [first.id, second.id]).count
+    end
+
+    def test_1人の完全削除が途中で失敗すると紐づくデータも残る
+      sign_in users(:one)
+      u = purgeable_user!
+      portals = Portal.where(user_id: u.id).count
+      assert_operator portals, :>, 0
+
+      failing_delete_of(u) do
+        assert_raises(RuntimeError) { delete admin_user_path(u) }
+      end
+
+      assert User.exists?(u.id)
+      assert_equal portals, Portal.where(user_id: u.id).count
+    end
+
     def test_選択なしまたは対象者なしでは何も変更せず警告する
       sign_in users(:one)
       waiting = purgeable_user!
@@ -348,6 +378,19 @@ module Admin
         email: "admin-inactive-#{SecureRandom.hex(4)}@example.com",
         password: Devise.friendly_token[0, 20]
       ).tap { |user| Portal.where(user_id: user.id).update_all(updated_at: 91.days.ago, created_at: 91.days.ago) }
+    end
+
+    # Fails at the last step of purge!, after the associated rows are deleted.
+    def failing_delete_of(user)
+      failing_id = user.id
+      User.define_method(:delete) do
+        raise 'boom' if id == failing_id
+
+        super()
+      end
+      yield
+    ensure
+      User.remove_method(:delete)
     end
 
     def purgeable_user!

@@ -70,11 +70,10 @@ class User < ApplicationRecord
     deactivatable.where(id: ids).update_all(deleted: true, deleted_at: now, updated_at: now)
   end
 
-  # Purges the purgeable users among ids, all or nothing, and returns how many.
+  # Purges the purgeable users among ids and returns how many.
+  # Call inside a transaction: the row locks and all-or-nothing depend on it.
   def self.purge_selected!(ids)
-    transaction do
-      purgeable.where(id: ids).order(:id).lock.to_a.each(&:purge!).size
-    end
+    purgeable.where(id: ids).order(:id).lock.to_a.each(&:purge!).size
   end
 
   has_many :oauth_identities
@@ -201,26 +200,25 @@ class User < ApplicationRecord
     deleted? && deleted_at.present? && deleted_at <= PURGE_AFTER_DAYS.days.ago
   end
 
+  # Call inside a transaction: this deletes from several tables.
   def purge!
     raise NotPurgeableError unless purgeable?
 
     user_id = id
-    transaction do
-      Bookmark.where(user_id: user_id).delete_all
-      Bookmarklet.where(user_id: user_id).delete_all
-      Feed.where(user_id: user_id).delete_all
-      MastodonAccount.where(user_id: user_id).delete_all
-      Note.where(user_id: user_id).delete_all
-      OauthIdentity.where(user_id: user_id).delete_all
-      PortalLayout.where(user_id: user_id).delete_all
-      Portal.where(user_id: user_id).delete_all
-      Preference.where(user_id: user_id).delete_all
-      Todo.where(user_id: user_id).delete_all
-      VisitedLink.where(user_id: user_id).delete_all
-      XAccount.where(user_id: user_id).delete_all
-      XApiCall.where(user_id: user_id).delete_all
-      delete
-    end
+    Bookmark.where(user_id: user_id).delete_all
+    Bookmarklet.where(user_id: user_id).delete_all
+    Feed.where(user_id: user_id).delete_all
+    MastodonAccount.where(user_id: user_id).delete_all
+    Note.where(user_id: user_id).delete_all
+    OauthIdentity.where(user_id: user_id).delete_all
+    PortalLayout.where(user_id: user_id).delete_all
+    Portal.where(user_id: user_id).delete_all
+    Preference.where(user_id: user_id).delete_all
+    Todo.where(user_id: user_id).delete_all
+    VisitedLink.where(user_id: user_id).delete_all
+    XAccount.where(user_id: user_id).delete_all
+    XApiCall.where(user_id: user_id).delete_all
+    delete
   end
 
   def active_for_authentication?
