@@ -1,4 +1,3 @@
-<!-- generated-by: gsd-doc-writer -->
 # Configuration
 
 There is no `.env.example`. In development and test, [`dotenv-rails`](https://github.com/bkeepers/dotenv) (Gemfile group `:development, :test`) loads a gitignored `.env` at boot. Production does not load `.env`; set variables in the process environment (for example Kubernetes `envFrom` in `config/kustomize/`).

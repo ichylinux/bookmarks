@@ -1,4 +1,3 @@
-<!-- generated-by: gsd-doc-writer -->
 # Bookmarks
 
 A personal dashboard for bookmarks, feeds, to-dos, notes, calendar, and social timelines, built with Rails.

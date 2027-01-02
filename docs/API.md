@@ -1,7 +1,5 @@
 # HTTP API / Routes
 
-<!-- gsd-generated: docs-update 2026-11-26 -->
-
 This app is server-rendered HTML, not a JSON API. Routes below are the main HTTP surface from `config/routes.rb`. All authenticated routes require a signed-in user unless noted.
 
 ## Public

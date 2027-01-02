@@ -1,4 +1,3 @@
-<!-- generated-by: gsd-doc-writer -->
 # Contributing
 
 Thank you for your interest in contributing to Bookmarks. This project is released under the [MIT License](LICENSE).

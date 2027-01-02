@@ -1,4 +1,3 @@
-<!-- generated-by: gsd-doc-writer -->
 # Security Policy
 
 Bookmarks is a self-hosted personal bookmarks, feed reader, to-do, and calendar

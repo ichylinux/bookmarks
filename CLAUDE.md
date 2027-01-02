@@ -45,16 +45,16 @@ Work outward from the files you changed:
 
 When the right scope is unclear, do not widen the run to be safe — **state which tests you chose and why** in your report.
 
-## Phase verification policy
+## Completion verification policy
 
-Gate for marking a phase complete (before recording it in `.planning/STATE.md` / `.planning/ROADMAP.md`):
+Gate for calling a task complete:
 
 1. `bin/rails test <related tests>` — green
 2. `bundle exec rake dad:test <related features>` — **green (0 failed scenarios)**
 
 **Green related tests are enough to call the task complete.** Do not hold work open waiting on a full-suite run — Jenkins is the safety net for regressions outside the scoped set.
 
-Cucumber remains part of the gate at this scope: do not declare a phase "complete" while a *related* Cucumber scenario is failing.
+Cucumber remains part of the gate at this scope: do not declare a task "complete" while a *related* Cucumber scenario is failing.
 
 State which tests you ran in the completion report, so the scope you chose is reviewable.
 
